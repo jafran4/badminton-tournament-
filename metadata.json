@@ -1,0 +1,6 @@
+{
+  "name": "Friends Badminton Championship 2026",
+  "description": "Dedicated 7-team knockout badminton tournament hub with live scoreboard, interactive bracket, champion podium, and Firebase admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

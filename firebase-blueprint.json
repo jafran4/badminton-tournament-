@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Metadata and aggregate summary for Friends Badminton Championship 2026.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Tournament document identifier.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the tournament.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "venue": {
+          "type": "string",
+          "description": "Venue or court location.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "season": {
+          "type": "string",
+          "description": "Tournament season year label.",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "format": {
+          "type": "string",
+          "description": "Match format description.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "description": "Overall tournament status.",
+          "enum": ["upcoming", "live", "completed"]
+        },
+        "completedMatches": {
+          "type": "integer",
+          "description": "Number of completed matches out of 6."
+        },
+        "championTeamId": {
+          "type": "string",
+          "description": "ID of the winning team once Grand Final completes, or empty string if undecided.",
+          "maxLength": 32,
+          "pattern": "^(|team-[1-7])$"
+        },
+        "runnerUpTeamId": {
+          "type": "string",
+          "description": "ID of the runner-up team once Grand Final completes, or empty string if undecided.",
+          "maxLength": 32,
+          "pattern": "^(|team-[1-7])$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "name", "venue", "season", "format", "status", "completedMatches", "championTeamId", "runnerUpTeamId", "updatedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "A doubles badminton team competing in the 7-team knockout bracket.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Team identifier (team-1 through team-7).",
+          "maxLength": 32,
+          "pattern": "^team-[1-7]$"
+        },
+        "number": {
+          "type": "integer",
+          "description": "Unique team number from 1 to 7."
+        },
+        "name": {
+          "type": "string",
+          "description": "Short team label (e.g. Team 1).",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "player1": {
+          "type": "string",
+          "description": "First player full display name.",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "player2": {
+          "type": "string",
+          "description": "Second player full display name.",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short team identity motto.",
+          "maxLength": 80
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Hex accent color used for team visual identity.",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "seedLabel": {
+          "type": "string",
+          "description": "Entry round label (BYE or QF).",
+          "enum": ["BYE", "QF"]
+        },
+        "hasBye": {
+          "type": "boolean",
+          "description": "Whether the team receives a Quarter Final BYE."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["id", "number", "name", "player1", "player2", "tagline", "accentColor", "seedLabel", "hasBye", "updatedAt"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "A single knockout match in the 6-match championship bracket.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Match identifier (match-1 through match-6).",
+          "maxLength": 32,
+          "pattern": "^match-[1-6]$"
+        },
+        "matchNumber": {
+          "type": "integer",
+          "description": "Match sequence number from 1 to 6."
+        },
+        "round": {
+          "type": "string",
+          "description": "Knockout round identifier.",
+          "enum": ["quarterfinal", "semifinal", "final"]
+        },
+        "roundLabel": {
+          "type": "string",
+          "description": "Human-readable round title.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "court": {
+          "type": "string",
+          "description": "Assigned court name.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "scheduledDate": {
+          "type": "string",
+          "description": "Scheduled date string (YYYY-MM-DD).",
+          "maxLength": 20,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "scheduledTime": {
+          "type": "string",
+          "description": "Scheduled start time string (HH:MM).",
+          "maxLength": 16,
+          "pattern": "^(|[0-9]{2}:[0-9]{2})$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current match status.",
+          "enum": ["upcoming", "live", "completed"]
+        },
+        "teamAId": {
+          "type": "string",
+          "description": "Team A ID or empty string if TBD.",
+          "maxLength": 32,
+          "pattern": "^(|team-[1-7])$"
+        },
+        "teamBId": {
+          "type": "string",
+          "description": "Team B ID or empty string if TBD.",
+          "maxLength": 32,
+          "pattern": "^(|team-[1-7])$"
+        },
+        "teamALabel": {
+          "type": "string",
+          "description": "Fallback label when Team A is TBD.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "teamBLabel": {
+          "type": "string",
+          "description": "Fallback label when Team B is TBD.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "sets": {
+          "type": "array",
+          "description": "Array of up to 3 set score maps { a: int, b: int }."
+        },
+        "scoreA": {
+          "type": "integer",
+          "description": "Sets won by Team A (0 to 3)."
+        },
+        "scoreB": {
+          "type": "integer",
+          "description": "Sets won by Team B (0 to 3)."
+        },
+        "pointsA": {
+          "type": "integer",
+          "description": "Total points scored by Team A."
+        },
+        "pointsB": {
+          "type": "integer",
+          "description": "Total points scored by Team B."
+        },
+        "winnerTeamId": {
+          "type": "string",
+          "description": "Winning team ID or empty string if undecided.",
+          "maxLength": 32,
+          "pattern": "^(|team-[1-7])$"
+        },
+        "nextMatchId": {
+          "type": "string",
+          "description": "Downstream match ID or empty string for the Grand Final.",
+          "maxLength": 32,
+          "pattern": "^(|match-[1-6])$"
+        },
+        "nextSlot": {
+          "type": "string",
+          "description": "Target slot in the next match (A, B, or empty for final).",
+          "enum": ["", "A", "B"]
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional brief umpire or match note.",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "matchNumber",
+        "round",
+        "roundLabel",
+        "court",
+        "scheduledDate",
+        "scheduledTime",
+        "status",
+        "teamAId",
+        "teamBId",
+        "teamALabel",
+        "teamBLabel",
+        "sets",
+        "scoreA",
+        "scoreB",
+        "pointsA",
+        "pointsB",
+        "winnerTeamId",
+        "nextMatchId",
+        "nextSlot",
+        "notes",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin allowlist entry keyed by Firebase Auth UID. Managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/tournament/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Public tournament configuration and aggregate progress summary."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Public directory of the 7 doubles teams."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Public live scoreboard and knockout bracket matches."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Server-managed administrator role records."
+    }
+  }
+}
