@@ -16,6 +16,7 @@ import {
   DEFAULT_TOURNAMENT,
   PATTERNS,
   SCHEMA_LIMITS,
+  TOTAL_MATCHES,
   TOURNAMENT_ID,
 } from '../data/seedData';
 import type { Match, Team, TournamentInfo } from '../types/tournament';
@@ -70,9 +71,9 @@ export function subscribeMatches(
   const q = query(
     collection(db, path),
     where('matchNumber', '>=', 1),
-    where('matchNumber', '<=', 6),
+    where('matchNumber', '<=', TOTAL_MATCHES),
     orderBy('matchNumber', 'asc'),
-    limit(10)
+    limit(30)
   );
   return onSnapshot(
     q,
@@ -86,8 +87,52 @@ export function subscribeMatches(
   );
 }
 
+function serializeMatch(m: Match) {
+  return {
+    id: m.id,
+    matchNumber: m.matchNumber,
+    round: m.round,
+    leagueRound: m.leagueRound,
+    roundLabel: m.roundLabel,
+    court: m.court,
+    scheduledDate: m.scheduledDate,
+    scheduledTime: m.scheduledTime,
+    status: m.status,
+    teamAId: m.teamAId,
+    teamBId: m.teamBId,
+    teamALabel: m.teamALabel,
+    teamBLabel: m.teamBLabel,
+    sets: m.sets,
+    scoreA: m.scoreA,
+    scoreB: m.scoreB,
+    pointsA: m.pointsA,
+    pointsB: m.pointsB,
+    winnerTeamId: m.winnerTeamId,
+    nextMatchId: m.nextMatchId,
+    nextSlot: m.nextSlot,
+    notes: m.notes,
+    updatedAt: serverTimestamp(),
+  };
+}
+
+function serializeTeam(t: Team) {
+  return {
+    id: t.id,
+    number: t.number,
+    name: t.name.trim().slice(0, SCHEMA_LIMITS.teamName.max),
+    player1: t.player1.trim().slice(0, SCHEMA_LIMITS.playerName.max),
+    player2: t.player2.trim().slice(0, SCHEMA_LIMITS.playerName.max),
+    tagline: t.tagline.trim().slice(0, SCHEMA_LIMITS.tagline.max),
+    accentColor: PATTERNS.hexColor.test(t.accentColor) ? t.accentColor : '#00E676',
+    seedLabel: t.seedLabel,
+    hasBye: t.hasBye,
+    updatedAt: serverTimestamp(),
+  };
+}
+
 /**
- * Atomically seeds or resets the entire tournament (1 tournament doc + 7 team docs + 6 match docs = 14 docs).
+ * Atomically seeds or resets the entire 24-match Round Robin + Knockout tournament
+ * (1 tournament doc + 7 team docs + 24 match docs = 32 docs in a single batch).
  */
 export async function seedOrResetTournament(options?: {
   preserveTeams?: Team[];
@@ -96,14 +141,16 @@ export async function seedOrResetTournament(options?: {
   try {
     const batch = writeBatch(db);
     const meta = options?.preserveTournamentMeta;
-    const tournamentPayload: TournamentInfo = {
-      ...DEFAULT_TOURNAMENT,
+    const tournamentPayload = {
+      id: TOURNAMENT_ID,
       name: (meta?.name || DEFAULT_TOURNAMENT.name).trim().slice(0, SCHEMA_LIMITS.tournamentName.max),
       venue: (meta?.venue || DEFAULT_TOURNAMENT.venue).trim().slice(0, SCHEMA_LIMITS.venue.max),
       season: (meta?.season || DEFAULT_TOURNAMENT.season).trim().slice(0, SCHEMA_LIMITS.season.max),
       format: (meta?.format || DEFAULT_TOURNAMENT.format).trim().slice(0, SCHEMA_LIMITS.format.max),
-      status: 'upcoming',
+      formatMode: 'round_robin_knockout' as const,
+      status: 'upcoming' as const,
       completedMatches: 0,
+      leagueCompletedMatches: 0,
       championTeamId: '',
       runnerUpTeamId: '',
       updatedAt: serverTimestamp(),
@@ -112,45 +159,11 @@ export async function seedOrResetTournament(options?: {
 
     const teamsToWrite = options?.preserveTeams?.length === 7 ? options.preserveTeams : DEFAULT_TEAMS;
     for (const team of teamsToWrite) {
-      batch.set(doc(db, 'teams', team.id), {
-        id: team.id,
-        number: team.number,
-        name: team.name.trim().slice(0, SCHEMA_LIMITS.teamName.max),
-        player1: team.player1.trim().slice(0, SCHEMA_LIMITS.playerName.max),
-        player2: team.player2.trim().slice(0, SCHEMA_LIMITS.playerName.max),
-        tagline: team.tagline.trim().slice(0, SCHEMA_LIMITS.tagline.max),
-        accentColor: PATTERNS.hexColor.test(team.accentColor) ? team.accentColor : '#00E676',
-        seedLabel: team.seedLabel,
-        hasBye: team.hasBye,
-        updatedAt: serverTimestamp(),
-      });
+      batch.set(doc(db, 'teams', team.id), serializeTeam({ ...team, seedLabel: 'RR', hasBye: false }));
     }
 
     for (const match of DEFAULT_MATCHES) {
-      batch.set(doc(db, 'matches', match.id), {
-        id: match.id,
-        matchNumber: match.matchNumber,
-        round: match.round,
-        roundLabel: match.roundLabel,
-        court: match.court,
-        scheduledDate: match.scheduledDate,
-        scheduledTime: match.scheduledTime,
-        status: 'upcoming',
-        teamAId: match.teamAId,
-        teamBId: match.teamBId,
-        teamALabel: match.teamALabel,
-        teamBLabel: match.teamBLabel,
-        sets: [],
-        scoreA: 0,
-        scoreB: 0,
-        pointsA: 0,
-        pointsB: 0,
-        winnerTeamId: '',
-        nextMatchId: match.nextMatchId,
-        nextSlot: match.nextSlot,
-        notes: match.notes,
-        updatedAt: serverTimestamp(),
-      });
+      batch.set(doc(db, 'matches', match.id), serializeMatch(match));
     }
 
     await batch.commit();
@@ -160,13 +173,16 @@ export async function seedOrResetTournament(options?: {
 }
 
 /**
- * Atomically saves updated match result(s), cascaded bracket slots, and tournament summary.
+ * Atomically saves updated match result(s), cascaded Top-4 knockout slots, and tournament summary.
  */
 export async function commitBracketMatches(
   isSeeded: boolean,
   allMatches: Match[],
   updatedMatches: Match[],
-  tournamentPatch: Pick<TournamentInfo, 'status' | 'completedMatches' | 'championTeamId' | 'runnerUpTeamId'>,
+  tournamentPatch: Pick<
+    TournamentInfo,
+    'status' | 'completedMatches' | 'leagueCompletedMatches' | 'championTeamId' | 'runnerUpTeamId'
+  >,
   currentTournament: TournamentInfo,
   currentTeams: Team[]
 ): Promise<void> {
@@ -175,40 +191,23 @@ export async function commitBracketMatches(
 
     if (!isSeeded) {
       for (const team of currentTeams) {
-        batch.set(doc(db, 'teams', team.id), {
-          ...team,
-          updatedAt: serverTimestamp(),
-        });
+        batch.set(doc(db, 'teams', team.id), serializeTeam(team));
       }
       for (const m of allMatches) {
-        batch.set(doc(db, 'matches', m.id), {
-          id: m.id,
-          matchNumber: m.matchNumber,
-          round: m.round,
-          roundLabel: m.roundLabel,
-          court: m.court,
-          scheduledDate: m.scheduledDate,
-          scheduledTime: m.scheduledTime,
-          status: m.status,
-          teamAId: m.teamAId,
-          teamBId: m.teamBId,
-          teamALabel: m.teamALabel,
-          teamBLabel: m.teamBLabel,
-          sets: m.sets,
-          scoreA: m.scoreA,
-          scoreB: m.scoreB,
-          pointsA: m.pointsA,
-          pointsB: m.pointsB,
-          winnerTeamId: m.winnerTeamId,
-          nextMatchId: m.nextMatchId,
-          nextSlot: m.nextSlot,
-          notes: m.notes,
-          updatedAt: serverTimestamp(),
-        });
+        batch.set(doc(db, 'matches', m.id), serializeMatch(m));
       }
       batch.set(doc(db, 'tournament', TOURNAMENT_ID), {
-        ...currentTournament,
-        ...tournamentPatch,
+        id: currentTournament.id,
+        name: currentTournament.name,
+        venue: currentTournament.venue,
+        season: currentTournament.season,
+        format: currentTournament.format,
+        formatMode: 'round_robin_knockout',
+        status: tournamentPatch.status,
+        completedMatches: tournamentPatch.completedMatches,
+        leagueCompletedMatches: tournamentPatch.leagueCompletedMatches,
+        championTeamId: tournamentPatch.championTeamId,
+        runnerUpTeamId: tournamentPatch.runnerUpTeamId,
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -233,8 +232,10 @@ export async function commitBracketMatches(
         });
       }
       batch.update(doc(db, 'tournament', TOURNAMENT_ID), {
+        formatMode: 'round_robin_knockout',
         status: tournamentPatch.status,
         completedMatches: tournamentPatch.completedMatches,
+        leagueCompletedMatches: tournamentPatch.leagueCompletedMatches,
         championTeamId: tournamentPatch.championTeamId,
         runnerUpTeamId: tournamentPatch.runnerUpTeamId,
         updatedAt: serverTimestamp(),
@@ -254,28 +255,38 @@ export async function saveTeamDetails(
   allMatches: Match[],
   tournament: TournamentInfo
 ): Promise<void> {
-  const sanitized: Team = {
-    id: team.id,
-    number: team.number,
+  const sanitized = {
+    ...team,
     name: team.name.trim().slice(0, SCHEMA_LIMITS.teamName.max),
     player1: team.player1.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     player2: team.player2.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     tagline: team.tagline.trim().slice(0, SCHEMA_LIMITS.tagline.max),
     accentColor: PATTERNS.hexColor.test(team.accentColor) ? team.accentColor : '#00E676',
-    seedLabel: team.seedLabel,
-    hasBye: team.hasBye,
   };
 
   try {
     if (!isSeeded) {
       const mergedTeams = allTeams.map((t) => (t.id === sanitized.id ? sanitized : t));
       const batch = writeBatch(db);
-      batch.set(doc(db, 'tournament', TOURNAMENT_ID), { ...tournament, updatedAt: serverTimestamp() });
+      batch.set(doc(db, 'tournament', TOURNAMENT_ID), {
+        id: tournament.id,
+        name: tournament.name,
+        venue: tournament.venue,
+        season: tournament.season,
+        format: tournament.format,
+        formatMode: 'round_robin_knockout',
+        status: tournament.status,
+        completedMatches: tournament.completedMatches,
+        leagueCompletedMatches: tournament.leagueCompletedMatches,
+        championTeamId: tournament.championTeamId,
+        runnerUpTeamId: tournament.runnerUpTeamId,
+        updatedAt: serverTimestamp(),
+      });
       for (const t of mergedTeams) {
-        batch.set(doc(db, 'teams', t.id), { ...t, updatedAt: serverTimestamp() });
+        batch.set(doc(db, 'teams', t.id), serializeTeam(t));
       }
       for (const m of allMatches) {
-        batch.set(doc(db, 'matches', m.id), { ...m, updatedAt: serverTimestamp() });
+        batch.set(doc(db, 'matches', m.id), serializeMatch(m));
       }
       await batch.commit();
       return;
@@ -314,15 +325,21 @@ export async function saveTournamentMeta(
     if (!isSeeded) {
       const batch = writeBatch(db);
       batch.set(doc(db, 'tournament', TOURNAMENT_ID), {
-        ...currentTournament,
+        id: currentTournament.id,
         ...sanitized,
+        formatMode: 'round_robin_knockout',
+        status: currentTournament.status,
+        completedMatches: currentTournament.completedMatches,
+        leagueCompletedMatches: currentTournament.leagueCompletedMatches,
+        championTeamId: currentTournament.championTeamId,
+        runnerUpTeamId: currentTournament.runnerUpTeamId,
         updatedAt: serverTimestamp(),
       });
       for (const t of allTeams) {
-        batch.set(doc(db, 'teams', t.id), { ...t, updatedAt: serverTimestamp() });
+        batch.set(doc(db, 'teams', t.id), serializeTeam(t));
       }
       for (const m of allMatches) {
-        batch.set(doc(db, 'matches', m.id), { ...m, updatedAt: serverTimestamp() });
+        batch.set(doc(db, 'matches', m.id), serializeMatch(m));
       }
       await batch.commit();
       return;
@@ -330,6 +347,7 @@ export async function saveTournamentMeta(
 
     await updateDoc(doc(db, 'tournament', TOURNAMENT_ID), {
       ...sanitized,
+      formatMode: 'round_robin_knockout',
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

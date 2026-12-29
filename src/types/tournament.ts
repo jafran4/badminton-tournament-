@@ -1,8 +1,8 @@
 export type TournamentStatus = 'upcoming' | 'live' | 'completed';
 export type MatchStatus = 'upcoming' | 'live' | 'completed';
-export type MatchRound = 'quarterfinal' | 'semifinal' | 'final';
+export type MatchRound = 'league' | 'semifinal' | 'final';
 export type NextSlot = '' | 'A' | 'B';
-export type SeedLabel = 'BYE' | 'QF';
+export type SeedLabel = 'RR' | 'BYE' | 'QF';
 
 export interface SetScore {
   a: number;
@@ -15,8 +15,10 @@ export interface TournamentInfo {
   venue: string;
   season: string;
   format: string;
+  formatMode: 'round_robin_knockout';
   status: TournamentStatus;
   completedMatches: number;
+  leagueCompletedMatches: number;
   championTeamId: string;
   runnerUpTeamId: string;
   updatedAt?: unknown;
@@ -39,6 +41,7 @@ export interface Match {
   id: string;
   matchNumber: number;
   round: MatchRound;
+  leagueRound: number;
   roundLabel: string;
   court: string;
   scheduledDate: string;
@@ -60,17 +63,32 @@ export interface Match {
   updatedAt?: unknown;
 }
 
+export type TeamStage =
+  | 'Champion'
+  | 'Runner-Up'
+  | 'Semi-Finalist'
+  | 'Qualified (SF)'
+  | 'Eliminated'
+  | 'Top 4 Pace'
+  | 'In League';
+
 export interface TeamStanding {
   team: Team;
+  rank: number;
   played: number;
   wins: number;
   losses: number;
+  points: number;
   setsWon: number;
   setsLost: number;
   pointsFor: number;
   pointsAgainst: number;
-  stage: 'Champion' | 'Runner-Up' | 'Semi-Finalist' | 'Quarter-Finalist' | 'BYE to Semi Final' | 'Active';
+  pointDiff: number;
+  stage: TeamStage;
+  qualified: boolean;
   eliminated: boolean;
+  h2hNote?: string;
+  form?: ('W' | 'L')[];
 }
 
-export type AppView = 'dashboard' | 'bracket' | 'matches' | 'teams' | 'champion' | 'admin';
+export type AppView = 'dashboard' | 'standings' | 'matches' | 'bracket' | 'teams' | 'champion' | 'admin';

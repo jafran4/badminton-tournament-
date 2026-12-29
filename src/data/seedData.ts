@@ -8,6 +8,9 @@ export const ASSETS = {
 } as const;
 
 export const TOURNAMENT_ID = 'fbc-2026';
+export const TOTAL_LEAGUE_MATCHES = 21;
+export const TOTAL_KNOCKOUT_MATCHES = 3;
+export const TOTAL_MATCHES = TOTAL_LEAGUE_MATCHES + TOTAL_KNOCKOUT_MATCHES;
 
 // Blueprint validation constants synced with firestore.rules
 export const SCHEMA_LIMITS = {
@@ -27,7 +30,7 @@ export const SCHEMA_LIMITS = {
 export const PATTERNS = {
   teamId: /^team-[1-7]$/,
   optionalTeamId: /^(|team-[1-7])$/,
-  matchId: /^match-[1-6]$/,
+  matchId: /^match-([1-9]|1[0-9]|2[0-4])$/,
   hexColor: /^#[0-9a-fA-F]{6}$/,
   date: /^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$/,
   time: /^(|[0-9]{2}:[0-9]{2})$/,
@@ -38,9 +41,11 @@ export const DEFAULT_TOURNAMENT: TournamentInfo = {
   name: 'FRIENDS BADMINTON CHAMPIONSHIP 2026',
   venue: 'Main Indoor Court',
   season: '2026',
-  format: '7-Team Knockout · Best of 3 Sets',
+  format: 'Round Robin League + Top 4 Knockout',
+  formatMode: 'round_robin_knockout',
   status: 'upcoming',
   completedMatches: 0,
+  leagueCompletedMatches: 0,
   championTeamId: '',
   runnerUpTeamId: '',
 };
@@ -52,10 +57,10 @@ export const DEFAULT_TEAMS: Team[] = [
     name: 'Team 1',
     player1: 'Shrabon',
     player2: 'Likhon',
-    tagline: 'Top Seed · Quarter Final BYE',
+    tagline: 'Balanced Attack & Crisp Net Play',
     accentColor: '#00E676',
-    seedLabel: 'BYE',
-    hasBye: true,
+    seedLabel: 'RR',
+    hasBye: false,
   },
   {
     id: 'team-2',
@@ -65,7 +70,7 @@ export const DEFAULT_TEAMS: Team[] = [
     player2: 'Joynal Bhai',
     tagline: 'Relentless Front-Court Press',
     accentColor: '#34D399',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
   {
@@ -76,7 +81,7 @@ export const DEFAULT_TEAMS: Team[] = [
     player2: 'Rakib Bhai',
     tagline: 'Precision Drop & Net Control',
     accentColor: '#10B981',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
   {
@@ -87,7 +92,7 @@ export const DEFAULT_TEAMS: Team[] = [
     player2: 'Emon Bhai',
     tagline: 'Power Smash Specialists',
     accentColor: '#22D3EE',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
   {
@@ -98,7 +103,7 @@ export const DEFAULT_TEAMS: Team[] = [
     player2: 'Sagor Bhai',
     tagline: 'All-Court Rally Engines',
     accentColor: '#A3E635',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
   {
@@ -109,7 +114,7 @@ export const DEFAULT_TEAMS: Team[] = [
     player2: 'Taslim',
     tagline: 'Fast Rotation & Sharp Drives',
     accentColor: '#4ADE80',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
   {
@@ -118,152 +123,167 @@ export const DEFAULT_TEAMS: Team[] = [
     name: 'Team 7',
     player1: 'Maruf',
     player2: 'Nirob',
-    tagline: 'Fearless Underdogs on Attack',
+    tagline: 'Fearless Attackers Every Set',
     accentColor: '#2DD4BF',
-    seedLabel: 'QF',
+    seedLabel: 'RR',
     hasBye: false,
   },
 ];
 
+const LEAGUE_ROUND_DATES = [
+  '2026-12-30',
+  '2026-12-30',
+  '2026-12-31',
+  '2026-12-31',
+  '2027-01-01',
+  '2027-01-01',
+  '2027-01-02',
+];
+
+const SLOT_TIMES = ['18:00', '18:45', '19:30'];
+const SLOT_COURTS = ['Court A', 'Court B', 'Court A'];
+
+/**
+ * Generates all 21 unique Round Robin pairings across 7 balanced rounds using the Circle Method.
+ * Each team plays every other team exactly once (6 matches per team, 1 rest round each).
+ */
+export function generateRoundRobinMatches(teams: Team[] = DEFAULT_TEAMS): Match[] {
+  const ordered = [...teams].sort((a, b) => a.number - b.number);
+  const circle: (Team | null)[] = [...ordered, null]; // null = virtual rest slot
+  const seenPairs = new Set<string>();
+  const matches: Match[] = [];
+  let matchNumber = 1;
+
+  for (let roundIdx = 0; roundIdx < 7; roundIdx += 1) {
+    const leagueRound = roundIdx + 1;
+    let slotIdx = 0;
+
+    for (let i = 0; i < 4; i += 1) {
+      const first = circle[i];
+      const second = circle[circle.length - 1 - i];
+      if (!first || !second) continue;
+
+      const pairKey = [first.id, second.id].sort().join('::');
+      if (seenPairs.has(pairKey)) continue;
+      seenPairs.add(pairKey);
+
+      matches.push({
+        id: `match-${matchNumber}`,
+        matchNumber,
+        round: 'league',
+        leagueRound,
+        roundLabel: `League · Round ${leagueRound}`,
+        court: SLOT_COURTS[slotIdx] || 'Court A',
+        scheduledDate: LEAGUE_ROUND_DATES[roundIdx] || '2026-12-30',
+        scheduledTime: SLOT_TIMES[slotIdx] || '18:00',
+        status: 'upcoming',
+        teamAId: first.id,
+        teamBId: second.id,
+        teamALabel: first.name,
+        teamBLabel: second.name,
+        sets: [],
+        scoreA: 0,
+        scoreB: 0,
+        pointsA: 0,
+        pointsB: 0,
+        winnerTeamId: '',
+        nextMatchId: '',
+        nextSlot: '',
+        notes: `Round Robin Round ${leagueRound} · Win = 2 pts`,
+      });
+
+      matchNumber += 1;
+      slotIdx += 1;
+    }
+
+    // Rotate circle[1..7] clockwise while keeping circle[0] fixed
+    const last = circle.pop()!;
+    circle.splice(1, 0, last);
+  }
+
+  return matches;
+}
+
+export function generateKnockoutMatches(): Match[] {
+  return [
+    {
+      id: 'match-22',
+      matchNumber: 22,
+      round: 'semifinal',
+      leagueRound: 0,
+      roundLabel: 'Semi Final 1',
+      court: 'Center Court',
+      scheduledDate: '2027-01-03',
+      scheduledTime: '18:30',
+      status: 'upcoming',
+      teamAId: '',
+      teamBId: '',
+      teamALabel: 'Rank 1 (League)',
+      teamBLabel: 'Rank 4 (League)',
+      sets: [],
+      scoreA: 0,
+      scoreB: 0,
+      pointsA: 0,
+      pointsB: 0,
+      winnerTeamId: '',
+      nextMatchId: 'match-24',
+      nextSlot: 'A',
+      notes: 'Unlocks automatically after all 21 league matches finish.',
+    },
+    {
+      id: 'match-23',
+      matchNumber: 23,
+      round: 'semifinal',
+      leagueRound: 0,
+      roundLabel: 'Semi Final 2',
+      court: 'Center Court',
+      scheduledDate: '2027-01-03',
+      scheduledTime: '19:30',
+      status: 'upcoming',
+      teamAId: '',
+      teamBId: '',
+      teamALabel: 'Rank 2 (League)',
+      teamBLabel: 'Rank 3 (League)',
+      sets: [],
+      scoreA: 0,
+      scoreB: 0,
+      pointsA: 0,
+      pointsB: 0,
+      winnerTeamId: '',
+      nextMatchId: 'match-24',
+      nextSlot: 'B',
+      notes: 'Unlocks automatically after all 21 league matches finish.',
+    },
+    {
+      id: 'match-24',
+      matchNumber: 24,
+      round: 'final',
+      leagueRound: 0,
+      roundLabel: 'Grand Final',
+      court: 'Center Court',
+      scheduledDate: '2027-01-03',
+      scheduledTime: '20:45',
+      status: 'upcoming',
+      teamAId: '',
+      teamBId: '',
+      teamALabel: 'Winner of Semi Final 1',
+      teamBLabel: 'Winner of Semi Final 2',
+      sets: [],
+      scoreA: 0,
+      scoreB: 0,
+      pointsA: 0,
+      pointsB: 0,
+      winnerTeamId: '',
+      nextMatchId: '',
+      nextSlot: '',
+      notes: 'Championship deciding match.',
+    },
+  ];
+}
+
 export const DEFAULT_MATCHES: Match[] = [
-  {
-    id: 'match-1',
-    matchNumber: 1,
-    round: 'quarterfinal',
-    roundLabel: 'Quarter Final 1',
-    court: 'Court A',
-    scheduledDate: '2026-12-30',
-    scheduledTime: '18:00',
-    status: 'upcoming',
-    teamAId: 'team-2',
-    teamBId: 'team-7',
-    teamALabel: 'Team 2',
-    teamBLabel: 'Team 7',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: 'match-5',
-    nextSlot: 'A',
-    notes: 'Winner advances to Semi Final 2.',
-  },
-  {
-    id: 'match-2',
-    matchNumber: 2,
-    round: 'quarterfinal',
-    roundLabel: 'Quarter Final 2',
-    court: 'Court B',
-    scheduledDate: '2026-12-30',
-    scheduledTime: '18:45',
-    status: 'upcoming',
-    teamAId: 'team-3',
-    teamBId: 'team-6',
-    teamALabel: 'Team 3',
-    teamBLabel: 'Team 6',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: 'match-5',
-    nextSlot: 'B',
-    notes: 'Winner advances to Semi Final 2.',
-  },
-  {
-    id: 'match-3',
-    matchNumber: 3,
-    round: 'quarterfinal',
-    roundLabel: 'Quarter Final 3',
-    court: 'Court A',
-    scheduledDate: '2026-12-30',
-    scheduledTime: '19:30',
-    status: 'upcoming',
-    teamAId: 'team-4',
-    teamBId: 'team-5',
-    teamALabel: 'Team 4',
-    teamBLabel: 'Team 5',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: 'match-4',
-    nextSlot: 'B',
-    notes: 'Winner faces Team 1 (BYE) in Semi Final 1.',
-  },
-  {
-    id: 'match-4',
-    matchNumber: 4,
-    round: 'semifinal',
-    roundLabel: 'Semi Final 1',
-    court: 'Center Court',
-    scheduledDate: '2026-12-31',
-    scheduledTime: '19:00',
-    status: 'upcoming',
-    teamAId: 'team-1',
-    teamBId: '',
-    teamALabel: 'Team 1',
-    teamBLabel: 'Winner of Match 3',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: 'match-6',
-    nextSlot: 'A',
-    notes: 'Team 1 enters directly via Quarter Final BYE.',
-  },
-  {
-    id: 'match-5',
-    matchNumber: 5,
-    round: 'semifinal',
-    roundLabel: 'Semi Final 2',
-    court: 'Center Court',
-    scheduledDate: '2026-12-31',
-    scheduledTime: '20:00',
-    status: 'upcoming',
-    teamAId: '',
-    teamBId: '',
-    teamALabel: 'Winner of Match 1',
-    teamBLabel: 'Winner of Match 2',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: 'match-6',
-    nextSlot: 'B',
-    notes: 'Winner advances to the Grand Final.',
-  },
-  {
-    id: 'match-6',
-    matchNumber: 6,
-    round: 'final',
-    roundLabel: 'Grand Final',
-    court: 'Center Court',
-    scheduledDate: '2026-12-31',
-    scheduledTime: '21:15',
-    status: 'upcoming',
-    teamAId: '',
-    teamBId: '',
-    teamALabel: 'Winner of Match 4',
-    teamBLabel: 'Winner of Match 5',
-    sets: [],
-    scoreA: 0,
-    scoreB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    winnerTeamId: '',
-    nextMatchId: '',
-    nextSlot: '',
-    notes: 'Championship deciding match.',
-  },
+  ...generateRoundRobinMatches(DEFAULT_TEAMS),
+  ...generateKnockoutMatches(),
 ];
 
 export const TEAM_COLOR_SWATCHES = [

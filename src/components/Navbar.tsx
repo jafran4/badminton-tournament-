@@ -2,9 +2,9 @@ import React from 'react';
 import {
   GitBranch,
   Home,
+  ListOrdered,
   Radio,
   Shield,
-  Trophy,
   Users,
 } from 'lucide-react';
 import { ASSETS } from '../data/seedData';
@@ -18,12 +18,20 @@ interface NavbarProps {
   isAdmin: boolean;
 }
 
-const NAV_ITEMS: { id: AppView; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', icon: Home },
-  { id: 'bracket', label: 'Bracket', shortLabel: 'Bracket', icon: GitBranch },
-  { id: 'matches', label: 'Matches', shortLabel: 'Matches', icon: Radio },
-  { id: 'teams', label: 'Teams', shortLabel: 'Teams', icon: Users },
-  { id: 'champion', label: 'Champion', shortLabel: 'Trophy', icon: Trophy },
+const DESKTOP_NAV: { id: AppView; label: string }[] = [
+  { id: 'standings', label: 'Standings' },
+  { id: 'matches', label: 'Matches' },
+  { id: 'bracket', label: 'Bracket' },
+  { id: 'teams', label: 'Teams' },
+  { id: 'champion', label: 'Champion' },
+];
+
+const MOBILE_NAV: { id: AppView; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'dashboard', shortLabel: 'Home', icon: Home },
+  { id: 'standings', shortLabel: 'Table', icon: ListOrdered },
+  { id: 'matches', shortLabel: 'Matches', icon: Radio },
+  { id: 'bracket', shortLabel: 'Bracket', icon: GitBranch },
+  { id: 'teams', shortLabel: 'Teams', icon: Users },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -54,7 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Zone 2: 5 concise single-line text nav links */}
           <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
+            {DESKTOP_NAV.map((item) => {
               const active = activeView === item.id;
               return (
                 <button
@@ -100,13 +108,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile bottom tab bar (compact height <= 64px to stay under 15% combined sticky cap) */}
+      {/* Mobile bottom tab bar */}
       <nav
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#060807]/95 backdrop-blur-xl md:hidden"
         aria-label="Mobile navigation"
       >
         <div className="grid grid-cols-5 h-15">
-          {NAV_ITEMS.map((item) => {
+          {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeView === item.id;
             return (

@@ -1,5 +1,5 @@
 import type { Match, MatchStatus, SetScore, Team, TeamStanding, TournamentInfo } from '../types/tournament';
-import { PATTERNS, SCHEMA_LIMITS } from '../data/seedData';
+import { PATTERNS, SCHEMA_LIMITS, TOTAL_LEAGUE_MATCHES } from '../data/seedData';
 
 export interface ScoreComputation {
   sanitizedSets: SetScore[];
@@ -136,17 +136,260 @@ export function computeMatchScore(
   };
 }
 
-export interface BracketUpdatePlan {
-  updatedMatches: Match[];
-  conflictingMatchIds: string[];
-  tournamentPatch: Pick<TournamentInfo, 'status' | 'completedMatches' | 'championTeamId' | 'runnerUpTeamId'>;
+export function getLeagueMatches(matches: Match[]): Match[] {
+  return matches.filter((m) => m.round === 'league');
+}
+
+export function getKnockoutMatches(matches: Match[]): Match[] {
+  return matches.filter((m) => m.round !== 'league');
+}
+
+export function isLeagueComplete(matches: Match[]): boolean {
+  const league = getLeagueMatches(matches);
+  return league.length >= TOTAL_LEAGUE_MATCHES && league.every((m) => m.status === 'completed');
+}
+
+export function hasDuplicateLeaguePairings(matches: Match[]): boolean {
+  const seen = new Set<string>();
+  for (const m of getLeagueMatches(matches)) {
+    if (!m.teamAId || !m.teamBId) continue;
+    const key = [m.teamAId, m.teamBId].sort().join('::');
+    if (seen.has(key)) return true;
+    seen.add(key);
+  }
+  return false;
+}
+
+function getHeadToHeadWinner(teamAId: string, teamBId: string, leagueMatches: Match[]): string {
+  const match = leagueMatches.find(
+    (m) =>
+      m.status === 'completed' &&
+      ((m.teamAId === teamAId && m.teamBId === teamBId) ||
+        (m.teamAId === teamBId && m.teamBId === teamAId))
+  );
+  return match?.winnerTeamId || '';
+}
+
+function getMiniLeagueStats(tiedIds: Set<string>, leagueMatches: Match[]): Map<string, { pts: number; pd: number; pf: number }> {
+  const map = new Map<string, { pts: number; pd: number; pf: number }>();
+  for (const id of tiedIds) {
+    map.set(id, { pts: 0, pd: 0, pf: 0 });
+  }
+  for (const m of leagueMatches) {
+    if (m.status !== 'completed') continue;
+    if (!tiedIds.has(m.teamAId) || !tiedIds.has(m.teamBId)) continue;
+    const aStats = map.get(m.teamAId)!;
+    const bStats = map.get(m.teamBId)!;
+    aStats.pf += m.pointsA;
+    aStats.pd += m.pointsA - m.pointsB;
+    bStats.pf += m.pointsB;
+    bStats.pd += m.pointsB - m.pointsA;
+    if (m.winnerTeamId === m.teamAId) aStats.pts += 2;
+    else if (m.winnerTeamId === m.teamBId) bStats.pts += 2;
+  }
+  return map;
 }
 
 /**
- * Recomputes downstream match slots & tournament summary after editing a single match.
- * Detects conflicting results if a downstream match already started/completed with a different team.
+ * Computes live Round Robin Points Table sorted by:
+ * 1. Total Points (Win = 2, Loss = 0)
+ * 2. Point Difference (PF - PA)
+ * 3. Total Points Scored (PF)
+ * 4. Head-to-Head results among tied teams
+ */
+export function computeTeamStandings(teams: Team[], matches: Match[]): TeamStanding[] {
+  const leagueMatches = getLeagueMatches(matches);
+  const leagueCompletedCount = leagueMatches.filter((m) => m.status === 'completed').length;
+  const leagueFinished = leagueMatches.length >= TOTAL_LEAGUE_MATCHES && leagueCompletedCount === leagueMatches.length;
+
+  const sf1 = matches.find((m) => m.id === 'match-22');
+  const sf2 = matches.find((m) => m.id === 'match-23');
+  const finalMatch = matches.find((m) => m.id === 'match-24');
+
+  const championId = finalMatch?.status === 'completed' ? finalMatch.winnerTeamId : '';
+  const runnerUpId =
+    finalMatch?.status === 'completed' && championId
+      ? finalMatch.teamAId === championId
+        ? finalMatch.teamBId
+        : finalMatch.teamAId
+      : '';
+
+  const sfLosers = new Set<string>();
+  for (const sf of [sf1, sf2]) {
+    if (sf && sf.status === 'completed' && sf.winnerTeamId) {
+      const loser = sf.teamAId === sf.winnerTeamId ? sf.teamBId : sf.teamAId;
+      if (loser) sfLosers.add(loser);
+    }
+  }
+
+  const orderedLeagueMatches = [...leagueMatches].sort((a, b) => a.matchNumber - b.matchNumber);
+
+  const baseRows = teams.map((team) => {
+    let played = 0;
+    let wins = 0;
+    let losses = 0;
+    let setsWon = 0;
+    let setsLost = 0;
+    let pointsFor = 0;
+    let pointsAgainst = 0;
+    const form: ('W' | 'L')[] = [];
+
+    for (const m of orderedLeagueMatches) {
+      if (m.status !== 'completed') continue;
+      const isA = m.teamAId === team.id;
+      const isB = m.teamBId === team.id;
+      if (!isA && !isB) continue;
+
+      const setSumA = m.sets.reduce((sum, s) => sum + (Number(s.a) || 0), 0);
+      const setSumB = m.sets.reduce((sum, s) => sum + (Number(s.b) || 0), 0);
+      const matchPtsA = m.pointsA > 0 || m.pointsB > 0 ? m.pointsA : setSumA;
+      const matchPtsB = m.pointsA > 0 || m.pointsB > 0 ? m.pointsB : setSumB;
+
+      played += 1;
+      setsWon += isA ? m.scoreA : m.scoreB;
+      setsLost += isA ? m.scoreB : m.scoreA;
+      pointsFor += isA ? matchPtsA : matchPtsB;
+      pointsAgainst += isA ? matchPtsB : matchPtsA;
+      if (m.winnerTeamId === team.id) {
+        wins += 1;
+        form.push('W');
+      } else {
+        losses += 1;
+        form.push('L');
+      }
+    }
+
+    return {
+      team,
+      played,
+      wins,
+      losses,
+      points: wins * 2,
+      setsWon,
+      setsLost,
+      pointsFor,
+      pointsAgainst,
+      pointDiff: pointsFor - pointsAgainst,
+      h2hNote: undefined as string | undefined,
+      form,
+    };
+  });
+
+  // Group ties on (points, pointDiff, pointsFor) to apply exact head-to-head tiebreaker
+  const sortWithH2H = (rows: typeof baseRows): typeof baseRows => {
+    const primarySorted = [...rows].sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.pointDiff !== a.pointDiff) return b.pointDiff - a.pointDiff;
+      if (b.pointsFor !== a.pointsFor) return b.pointsFor - a.pointsFor;
+      return a.team.number - b.team.number;
+    });
+
+    const result: typeof baseRows = [];
+    let i = 0;
+    while (i < primarySorted.length) {
+      let j = i + 1;
+      while (
+        j < primarySorted.length &&
+        primarySorted[j].points === primarySorted[i].points &&
+        primarySorted[j].pointDiff === primarySorted[i].pointDiff &&
+        primarySorted[j].pointsFor === primarySorted[i].pointsFor
+      ) {
+        j += 1;
+      }
+
+      const group = primarySorted.slice(i, j);
+      if (group.length === 2) {
+        const winnerId = getHeadToHeadWinner(group[0].team.id, group[1].team.id, leagueMatches);
+        if (winnerId === group[1].team.id) {
+          group[1].h2hNote = `Won H2H vs ${group[0].team.name}`;
+          result.push(group[1], group[0]);
+        } else if (winnerId === group[0].team.id) {
+          group[0].h2hNote = `Won H2H vs ${group[1].team.name}`;
+          result.push(group[0], group[1]);
+        } else {
+          result.push(...group);
+        }
+      } else if (group.length > 2) {
+        const tiedSet = new Set(group.map((g) => g.team.id));
+        const mini = getMiniLeagueStats(tiedSet, leagueMatches);
+        const hasAnyMiniResult = Array.from(mini.values()).some((v) => v.pts > 0 || v.pf > 0);
+        group.sort((a, b) => {
+          const ma = mini.get(a.team.id)!;
+          const mb = mini.get(b.team.id)!;
+          if (mb.pts !== ma.pts) return mb.pts - ma.pts;
+          if (mb.pd !== ma.pd) return mb.pd - ma.pd;
+          if (mb.pf !== ma.pf) return mb.pf - ma.pf;
+          return a.team.number - b.team.number;
+        });
+        if (hasAnyMiniResult) {
+          group[0].h2hNote = 'Leads H2H tiebreaker';
+        }
+        result.push(...group);
+      } else {
+        result.push(...group);
+      }
+      i = j;
+    }
+
+    return result;
+  };
+
+  const sorted = sortWithH2H(baseRows);
+
+  return sorted.map((row, idx) => {
+    const rank = idx + 1;
+    const isTop4 = rank <= 4;
+    let stage: TeamStanding['stage'] = 'In League';
+    let qualified = false;
+    let eliminated = false;
+
+    if (championId === row.team.id) {
+      stage = 'Champion';
+      qualified = true;
+    } else if (runnerUpId === row.team.id) {
+      stage = 'Runner-Up';
+      qualified = true;
+    } else if (sfLosers.has(row.team.id)) {
+      stage = 'Semi-Finalist';
+      qualified = true;
+      eliminated = true;
+    } else if (leagueFinished) {
+      if (isTop4) {
+        stage = 'Qualified (SF)';
+        qualified = true;
+      } else {
+        stage = 'Eliminated';
+        eliminated = true;
+      }
+    } else {
+      stage = isTop4 && leagueCompletedCount > 0 ? 'Top 4 Pace' : 'In League';
+    }
+
+    return {
+      ...row,
+      rank,
+      stage,
+      qualified,
+      eliminated,
+    };
+  });
+}
+
+export interface BracketUpdatePlan {
+  updatedMatches: Match[];
+  conflictingMatchIds: string[];
+  tournamentPatch: Pick<
+    TournamentInfo,
+    'status' | 'completedMatches' | 'leagueCompletedMatches' | 'championTeamId' | 'runnerUpTeamId'
+  >;
+}
+
+/**
+ * Recomputes standings, top-4 Semi Final matchups (Rank 1 vs 4, Rank 2 vs 3), Grand Final slot,
+ * and tournament summary after any match edit.
  */
 export function planBracketUpdate(
+  teams: Team[],
   currentMatches: Match[],
   targetMatchId: string,
   patch: {
@@ -191,70 +434,80 @@ export function planBracketUpdate(
   };
   byId.set(targetMatchId, updatedTarget);
 
-  const conflictingMatchIds: string[] = [];
   const changedMatches = new Map<string, Match>();
   changedMatches.set(targetMatchId, updatedTarget);
+  const conflictingMatchIds: string[] = [];
 
-  // Propagate deterministically through Quarter Finals -> Semi Finals -> Grand Final
-  const propagationOrder = ['match-1', 'match-2', 'match-3', 'match-4', 'match-5', 'match-6'];
-  for (const id of propagationOrder) {
-    const m = byId.get(id);
-    if (!m || !m.nextMatchId || !m.nextSlot) continue;
-    const downstream = byId.get(m.nextMatchId);
-    if (!downstream) continue;
+  const allAfterTarget = currentMatches.map((m) => byId.get(m.id)!);
+  const leagueFinished = isLeagueComplete(allAfterTarget);
+  const standings = computeTeamStandings(teams, allAfterTarget);
 
-    const expectedTeamId = m.status === 'completed' ? m.winnerTeamId : '';
-    const slotKey = m.nextSlot === 'A' ? 'teamAId' : 'teamBId';
-    const previousSlotTeamId = downstream[slotKey];
+  // Desired Semi Final slots based on completed league table
+  const expectedSf1A = leagueFinished ? standings[0]?.team.id || '' : '';
+  const expectedSf1B = leagueFinished ? standings[3]?.team.id || '' : '';
+  const expectedSf2A = leagueFinished ? standings[1]?.team.id || '' : '';
+  const expectedSf2B = leagueFinished ? standings[2]?.team.id || '' : '';
 
-    if (previousSlotTeamId !== expectedTeamId) {
-      const hasDownstreamProgress =
-        downstream.status !== 'upcoming' ||
-        downstream.winnerTeamId !== '' ||
-        downstream.sets.length > 0;
+  const applyKnockoutSlotUpdate = (matchId: string, nextA: string, nextB: string) => {
+    const m = byId.get(matchId);
+    if (!m) return;
+    if (m.teamAId === nextA && m.teamBId === nextB) return;
 
-      if (hasDownstreamProgress && !clearConflictingDownstream) {
-        conflictingMatchIds.push(downstream.id);
-        continue;
-      }
-
-      const nextDownstream: Match = {
-        ...downstream,
-        [slotKey]: expectedTeamId,
-        ...(hasDownstreamProgress
-          ? {
-              status: 'upcoming' as MatchStatus,
-              sets: [],
-              scoreA: 0,
-              scoreB: 0,
-              pointsA: 0,
-              pointsB: 0,
-              winnerTeamId: '',
-            }
-          : {}),
-      };
-      byId.set(downstream.id, nextDownstream);
-      changedMatches.set(downstream.id, nextDownstream);
+    const hasProgress = m.status !== 'upcoming' || m.winnerTeamId !== '' || m.sets.length > 0;
+    if (hasProgress && !clearConflictingDownstream) {
+      conflictingMatchIds.push(matchId);
+      return;
     }
-  }
 
-  const allUpdated = propagationOrder
-    .map((id) => byId.get(id))
-    .filter((m): m is Match => Boolean(m));
+    const updated: Match = {
+      ...m,
+      teamAId: nextA,
+      teamBId: nextB,
+      ...(hasProgress
+        ? {
+            status: 'upcoming' as MatchStatus,
+            sets: [],
+            scoreA: 0,
+            scoreB: 0,
+            pointsA: 0,
+            pointsB: 0,
+            winnerTeamId: '',
+          }
+        : {}),
+    };
+    byId.set(matchId, updated);
+    changedMatches.set(matchId, updated);
+  };
+
+  applyKnockoutSlotUpdate('match-22', expectedSf1A, expectedSf1B);
+  applyKnockoutSlotUpdate('match-23', expectedSf2A, expectedSf2B);
+
+  // Propagate Semi Final winners into Grand Final (match-24)
+  const sf1 = byId.get('match-22');
+  const sf2 = byId.get('match-23');
+  const expectedFinalA = sf1?.status === 'completed' ? sf1.winnerTeamId : '';
+  const expectedFinalB = sf2?.status === 'completed' ? sf2.winnerTeamId : '';
+  applyKnockoutSlotUpdate('match-24', expectedFinalA, expectedFinalB);
+
+  const finalSnapshot = currentMatches.map((m) => byId.get(m.id)!);
 
   return {
     updatedMatches: Array.from(changedMatches.values()),
     conflictingMatchIds,
-    tournamentPatch: deriveTournamentSummary(allUpdated),
+    tournamentPatch: deriveTournamentSummary(finalSnapshot),
   };
 }
 
 export function deriveTournamentSummary(
   matches: Match[]
-): Pick<TournamentInfo, 'status' | 'completedMatches' | 'championTeamId' | 'runnerUpTeamId'> {
+): Pick<
+  TournamentInfo,
+  'status' | 'completedMatches' | 'leagueCompletedMatches' | 'championTeamId' | 'runnerUpTeamId'
+> {
   const completedMatches = matches.filter((m) => m.status === 'completed').length;
+  const leagueCompletedMatches = getLeagueMatches(matches).filter((m) => m.status === 'completed').length;
   const hasLive = matches.some((m) => m.status === 'live');
-  const finalMatch = matches.find((m) => m.id === 'match-6');
+  const finalMatch = matches.find((m) => m.id === 'match-24');
 
   if (finalMatch && finalMatch.status === 'completed' && finalMatch.winnerTeamId) {
     const runnerUpTeamId =
@@ -264,6 +517,7 @@ export function deriveTournamentSummary(
     return {
       status: 'completed',
       completedMatches,
+      leagueCompletedMatches,
       championTeamId: finalMatch.winnerTeamId,
       runnerUpTeamId,
     };
@@ -272,76 +526,10 @@ export function deriveTournamentSummary(
   return {
     status: hasLive || completedMatches > 0 ? 'live' : 'upcoming',
     completedMatches,
+    leagueCompletedMatches,
     championTeamId: '',
     runnerUpTeamId: '',
   };
-}
-
-export function computeTeamStandings(teams: Team[], matches: Match[]): TeamStanding[] {
-  const finalMatch = matches.find((m) => m.id === 'match-6');
-  const championId = finalMatch?.status === 'completed' ? finalMatch.winnerTeamId : '';
-  const runnerUpId =
-    finalMatch?.status === 'completed' && championId
-      ? finalMatch.teamAId === championId
-        ? finalMatch.teamBId
-        : finalMatch.teamAId
-      : '';
-
-  return teams.map((team) => {
-    let played = 0;
-    let wins = 0;
-    let losses = 0;
-    let setsWon = 0;
-    let setsLost = 0;
-    let pointsFor = 0;
-    let pointsAgainst = 0;
-    let eliminated = false;
-    let furthestRound: 'qf' | 'sf' | 'f' = team.hasBye ? 'sf' : 'qf';
-
-    for (const m of matches) {
-      const isA = m.teamAId === team.id;
-      const isB = m.teamBId === team.id;
-      if (!isA && !isB) continue;
-
-      if (m.round === 'final') furthestRound = 'f';
-      else if (m.round === 'semifinal' && furthestRound !== 'f') furthestRound = 'sf';
-
-      if (m.status === 'completed') {
-        played += 1;
-        setsWon += isA ? m.scoreA : m.scoreB;
-        setsLost += isA ? m.scoreB : m.scoreA;
-        pointsFor += isA ? m.pointsA : m.pointsB;
-        pointsAgainst += isA ? m.pointsB : m.pointsA;
-        if (m.winnerTeamId === team.id) {
-          wins += 1;
-        } else {
-          losses += 1;
-          eliminated = true;
-        }
-      }
-    }
-
-    let stage: TeamStanding['stage'] = 'Active';
-    if (championId === team.id) stage = 'Champion';
-    else if (runnerUpId === team.id) stage = 'Runner-Up';
-    else if (eliminated && furthestRound === 'sf') stage = 'Semi-Finalist';
-    else if (eliminated && furthestRound === 'qf') stage = 'Quarter-Finalist';
-    else if (team.hasBye && played === 0) stage = 'BYE to Semi Final';
-    else stage = 'Active';
-
-    return {
-      team,
-      played,
-      wins,
-      losses,
-      setsWon,
-      setsLost,
-      pointsFor,
-      pointsAgainst,
-      stage,
-      eliminated,
-    };
-  });
 }
 
 export function getSpotlightMatch(matches: Match[]): Match | undefined {
@@ -353,5 +541,5 @@ export function getSpotlightMatch(matches: Match[]): Match | undefined {
   if (readyUpcoming) return readyUpcoming;
   const anyUpcoming = matches.find((m) => m.status === 'upcoming');
   if (anyUpcoming) return anyUpcoming;
-  return matches.find((m) => m.id === 'match-6') || matches[matches.length - 1];
+  return matches.find((m) => m.id === 'match-24') || matches[matches.length - 1];
 }

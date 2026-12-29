@@ -2,7 +2,7 @@
   "entities": {
     "Tournament": {
       "title": "Tournament",
-      "description": "Metadata and aggregate summary for Friends Badminton Championship 2026.",
+      "description": "Metadata and aggregate summary for Friends Badminton Championship 2026 (Round Robin + Knockout).",
       "type": "object",
       "properties": {
         "id": {
@@ -35,6 +35,11 @@
           "minLength": 2,
           "maxLength": 80
         },
+        "formatMode": {
+          "type": "string",
+          "description": "Tournament engine mode.",
+          "enum": ["round_robin_knockout"]
+        },
         "status": {
           "type": "string",
           "description": "Overall tournament status.",
@@ -42,7 +47,11 @@
         },
         "completedMatches": {
           "type": "integer",
-          "description": "Number of completed matches out of 6."
+          "description": "Number of completed matches out of 24."
+        },
+        "leagueCompletedMatches": {
+          "type": "integer",
+          "description": "Number of completed Round Robin league matches out of 21."
         },
         "championTeamId": {
           "type": "string",
@@ -62,11 +71,24 @@
           "description": "Server timestamp of last update."
         }
       },
-      "required": ["id", "name", "venue", "season", "format", "status", "completedMatches", "championTeamId", "runnerUpTeamId", "updatedAt"]
+      "required": [
+        "id",
+        "name",
+        "venue",
+        "season",
+        "format",
+        "formatMode",
+        "status",
+        "completedMatches",
+        "leagueCompletedMatches",
+        "championTeamId",
+        "runnerUpTeamId",
+        "updatedAt"
+      ]
     },
     "Team": {
       "title": "Team",
-      "description": "A doubles badminton team competing in the 7-team knockout bracket.",
+      "description": "A doubles badminton team competing in the 7-team Round Robin + Knockout championship.",
       "type": "object",
       "properties": {
         "id": {
@@ -110,12 +132,12 @@
         },
         "seedLabel": {
           "type": "string",
-          "description": "Entry round label (BYE or QF).",
-          "enum": ["BYE", "QF"]
+          "description": "Stage entry label (RR).",
+          "enum": ["RR", "BYE", "QF"]
         },
         "hasBye": {
           "type": "boolean",
-          "description": "Whether the team receives a Quarter Final BYE."
+          "description": "Legacy flag kept false in Round Robin format."
         },
         "updatedAt": {
           "type": "string",
@@ -127,23 +149,27 @@
     },
     "Match": {
       "title": "Match",
-      "description": "A single knockout match in the 6-match championship bracket.",
+      "description": "A single match in the 21-match Round Robin league or 3-match Knockout stage.",
       "type": "object",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Match identifier (match-1 through match-6).",
+          "description": "Match identifier (match-1 through match-24).",
           "maxLength": 32,
-          "pattern": "^match-[1-6]$"
+          "pattern": "^match-([1-9]|1[0-9]|2[0-4])$"
         },
         "matchNumber": {
           "type": "integer",
-          "description": "Match sequence number from 1 to 6."
+          "description": "Match sequence number from 1 to 24."
         },
         "round": {
           "type": "string",
-          "description": "Knockout round identifier.",
-          "enum": ["quarterfinal", "semifinal", "final"]
+          "description": "Stage round identifier.",
+          "enum": ["league", "semifinal", "final"]
+        },
+        "leagueRound": {
+          "type": "integer",
+          "description": "Round Robin week/round number (1-7) or 0 for knockout matches."
         },
         "roundLabel": {
           "type": "string",
@@ -226,13 +252,13 @@
         },
         "nextMatchId": {
           "type": "string",
-          "description": "Downstream match ID or empty string for the Grand Final.",
+          "description": "Downstream match ID or empty string for league matches and Grand Final.",
           "maxLength": 32,
-          "pattern": "^(|match-[1-6])$"
+          "pattern": "^(|match-([1-9]|1[0-9]|2[0-4]))$"
         },
         "nextSlot": {
           "type": "string",
-          "description": "Target slot in the next match (A, B, or empty for final).",
+          "description": "Target slot in the next match (A, B, or empty).",
           "enum": ["", "A", "B"]
         },
         "notes": {
@@ -250,6 +276,7 @@
         "id",
         "matchNumber",
         "round",
+        "leagueRound",
         "roundLabel",
         "court",
         "scheduledDate",
@@ -273,7 +300,7 @@
     },
     "AdminUser": {
       "title": "AdminUser",
-      "description": "Trusted admin allowlist entry keyed by Firebase Auth UID. Managed out-of-band.",
+      "description": "Reserved admin allowlist entry (client writes disabled).",
       "type": "object",
       "properties": {
         "uid": {
@@ -300,11 +327,11 @@
     },
     "/matches/{matchId}": {
       "schema": { "$ref": "#/entities/Match" },
-      "description": "Public live scoreboard and knockout bracket matches."
+      "description": "Public 21-match Round Robin league and 3-match Knockout stage."
     },
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Server-managed administrator role records."
+      "description": "Locked administrator role records."
     }
   }
 }

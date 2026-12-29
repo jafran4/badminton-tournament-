@@ -1,7 +1,17 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_MATCHES, DEFAULT_TEAMS, DEFAULT_TOURNAMENT } from '../data/seedData';
+import {
+  DEFAULT_MATCHES,
+  DEFAULT_TEAMS,
+  DEFAULT_TOURNAMENT,
+  TOTAL_LEAGUE_MATCHES,
+  TOTAL_MATCHES,
+} from '../data/seedData';
 import { testFirestoreConnection } from '../lib/firebase';
-import { computeTeamStandings, planBracketUpdate } from '../lib/tournamentEngine';
+import {
+  computeTeamStandings,
+  isLeagueComplete,
+  planBracketUpdate,
+} from '../lib/tournamentEngine';
 import {
   commitBracketMatches,
   saveTeamDetails,
@@ -38,9 +48,12 @@ interface TournamentContextValue {
   teams: Team[];
   matches: Match[];
   standings: TeamStanding[];
+  leagueCompletedCount: number;
+  leagueDone: boolean;
   championTeam: Team | undefined;
   runnerUpTeam: Team | undefined;
   isSeeded: boolean;
+  needsMigrationToRR: boolean;
   loading: boolean;
   isAdmin: boolean;
   busy: boolean;
@@ -51,7 +64,7 @@ interface TournamentContextValue {
     matchId: string,
     input: MatchUpdateInput,
     clearConflictingDownstream?: boolean
-  ) => Promise<{ ok: boolean; conflictingMatchIds?: string[] }>;
+  ) => Promise<{ ok: boolean; conflictingMatchIds?: string[]; error?: string }>;
   saveTeam: (team: Team) => Promise<boolean>;
   saveSettings: (meta: Pick<TournamentInfo, 'name' | 'venue' | 'season' | 'format'>) => Promise<boolean>;
   syncInitialData: () => Promise<boolean>;
@@ -138,17 +151,34 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
   }, []);
 
-  const isSeeded = Boolean(tournamentDoc && teamsDocs.length === 7 && matchesDocs.length === 6);
-  const tournament = tournamentDoc ?? DEFAULT_TOURNAMENT;
+  // Detect if DB holds the new 24-match Round Robin + Knockout dataset vs legacy 6-match knockout
+  const isRoundRobinSeeded = Boolean(
+    tournamentDoc &&
+      tournamentDoc.formatMode === 'round_robin_knockout' &&
+      teamsDocs.length === 7 &&
+      matchesDocs.length === TOTAL_MATCHES
+  );
+  const needsMigrationToRR = Boolean(
+    !isRoundRobinSeeded && (tournamentDoc !== null || matchesDocs.length > 0)
+  );
+  const isSeeded = isRoundRobinSeeded;
+
+  const tournament = isRoundRobinSeeded && tournamentDoc ? tournamentDoc : DEFAULT_TOURNAMENT;
   const teams = useMemo(
     () => (teamsDocs.length === 7 ? teamsDocs : DEFAULT_TEAMS),
     [teamsDocs]
   );
   const matches = useMemo(
-    () => (matchesDocs.length === 6 ? matchesDocs : DEFAULT_MATCHES),
-    [matchesDocs]
+    () => (isRoundRobinSeeded ? matchesDocs : DEFAULT_MATCHES),
+    [isRoundRobinSeeded, matchesDocs]
   );
+
   const standings = useMemo(() => computeTeamStandings(teams, matches), [teams, matches]);
+  const leagueCompletedCount = useMemo(
+    () => matches.filter((m) => m.round === 'league' && m.status === 'completed').length,
+    [matches]
+  );
+  const leagueDone = useMemo(() => isLeagueComplete(matches), [matches]);
 
   const championTeam = useMemo(
     () => (tournament.championTeamId ? teams.find((t) => t.id === tournament.championTeamId) : undefined),
@@ -159,7 +189,6 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [teams, tournament.runnerUpTeamId]
   );
 
-  // Open admin access as requested: no login or password required.
   const isAdmin = true;
 
   const saveMatch = useCallback(
@@ -167,8 +196,16 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       matchId: string,
       input: MatchUpdateInput,
       clearConflictingDownstream = false
-    ): Promise<{ ok: boolean; conflictingMatchIds?: string[] }> => {
-      const plan = planBracketUpdate(matches, matchId, input, clearConflictingDownstream);
+    ): Promise<{ ok: boolean; conflictingMatchIds?: string[]; error?: string }> => {
+      const target = matches.find((m) => m.id === matchId);
+      if (target && target.round !== 'league' && input.status !== 'upcoming' && !leagueDone) {
+        const remaining = TOTAL_LEAGUE_MATCHES - leagueCompletedCount;
+        const msg = `Knockout matches are locked until all ${TOTAL_LEAGUE_MATCHES} league matches are completed (${remaining} remaining).`;
+        notify(msg, 'error');
+        return { ok: false, error: msg };
+      }
+
+      const plan = planBracketUpdate(teams, matches, matchId, input, clearConflictingDownstream);
       if (plan.conflictingMatchIds.length > 0 && !clearConflictingDownstream) {
         return { ok: false, conflictingMatchIds: plan.conflictingMatchIds };
       }
@@ -185,7 +222,23 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           tournament,
           teams
         );
-        notify('Match result saved and bracket updated.', 'success');
+        const nextStandings = computeTeamStandings(teams, fullMatches);
+        const nowLeagueDone = isLeagueComplete(fullMatches);
+        if (target?.round === 'league' && input.status === 'completed' && input.winnerTeamId) {
+          const winnerRow = nextStandings.find((r) => r.team.id === input.winnerTeamId);
+          if (!leagueDone && nowLeagueDone) {
+            notify('All 21 league matches complete! Point table finalized & Semi Finals unlocked.', 'success');
+          } else if (winnerRow) {
+            notify(
+              `${winnerRow.team.player1} + ${winnerRow.team.player2} won (+2 PTS) — now #${winnerRow.rank} with ${winnerRow.points} PTS.`,
+              'success'
+            );
+          } else {
+            notify('Result saved. Point table updated.', 'success');
+          }
+        } else {
+          notify('Result saved. Points table and bracket updated.', 'success');
+        }
         return { ok: true };
       } catch (err) {
         console.error(err);
@@ -195,7 +248,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setBusy(false);
       }
     },
-    [isSeeded, matches, notify, teams, tournament]
+    [isSeeded, leagueCompletedCount, leagueDone, matches, notify, teams, tournament]
   );
 
   const saveTeam = useCallback(
@@ -237,8 +290,8 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const syncInitialData = useCallback(async (): Promise<boolean> => {
     try {
       setBusy(true);
-      await seedOrResetTournament();
-      notify('Tournament database initialized with all 7 teams and 6 matches.', 'success');
+      await seedOrResetTournament({ preserveTeams: teamsDocs.length === 7 ? teamsDocs : undefined });
+      notify('Round Robin + Knockout database initialized (21 league + 3 knockout matches).', 'success');
       return true;
     } catch (err) {
       console.error(err);
@@ -247,7 +300,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } finally {
       setBusy(false);
     }
-  }, [notify]);
+  }, [notify, teamsDocs]);
 
   const resetTournamentResults = useCallback(
     async (preserveTeams: boolean): Promise<boolean> => {
@@ -266,8 +319,8 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         });
         notify(
           preserveTeams
-            ? 'All match scores reset while keeping team info.'
-            : 'Tournament fully reset to default teams and fixtures.',
+            ? 'All 24 match scores reset while keeping team names.'
+            : 'Tournament fully reset to all 21 league + 3 knockout fixtures.',
           'success'
         );
         return true;
@@ -287,9 +340,12 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     teams,
     matches,
     standings,
+    leagueCompletedCount,
+    leagueDone,
     championTeam,
     runnerUpTeam,
     isSeeded,
+    needsMigrationToRR,
     loading,
     isAdmin,
     busy,

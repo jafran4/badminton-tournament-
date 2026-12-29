@@ -24,7 +24,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
           Participating Teams
         </h1>
         <p className="mt-2 text-sm text-zinc-400 max-w-2xl">
-          Every registered pair competing for the Friends Badminton Championship 2026 trophy. Select a team card to inspect their match path and scoring record.
+          All 7 pairs play 6 Round Robin league matches before the Top 4 advance to the Semi Finals. Select a team card to inspect their league standing and complete fixture list.
         </p>
       </div>
 
@@ -33,14 +33,18 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
         {standings.map((entry) => {
           const { team } = entry;
           const isChampion = entry.stage === 'Champion';
+          const isQualified = entry.qualified && !entry.eliminated;
+          const pdLabel = entry.pointDiff > 0 ? `+${entry.pointDiff}` : `${entry.pointDiff}`;
           return (
             <button
               key={team.id}
               type="button"
               onClick={() => setSelected(entry)}
-              className={`group relative overflow-hidden rounded-2xl p-6 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[230px] border ${
+              className={`group relative overflow-hidden rounded-2xl p-6 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[240px] border ${
                 isChampion
                   ? 'border-[#00E676]/60 bg-[#0d1812]'
+                  : isQualified
+                  ? 'border-[#00E676]/25 bg-[#0c130f] hover:border-[#00E676]/50'
                   : 'border-white/[0.08] bg-[#0c110e] hover:border-white/25'
               }`}
             >
@@ -57,12 +61,22 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                     className="font-mono-num text-xs font-semibold"
                     style={{ color: team.accentColor }}
                   >
-                    {team.name}
+                    #{entry.rank} · {team.name}
                   </span>
                   <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
-                    <span>{team.hasBye ? 'BYE Seed' : 'Quarter Final'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className={isChampion ? 'text-[#00E676] font-semibold' : entry.eliminated ? 'text-zinc-500' : 'text-zinc-300'}>
+                    <span
+                      className={
+                        isChampion
+                          ? 'text-[#00E676] font-semibold'
+                          : isQualified
+                          ? 'text-[#00E676] font-medium'
+                          : entry.stage === 'Top 4 Pace'
+                          ? 'text-emerald-300'
+                          : entry.eliminated
+                          ? 'text-zinc-500'
+                          : 'text-zinc-300'
+                      }
+                    >
                       {entry.stage}
                     </span>
                   </div>
@@ -90,15 +104,26 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
 
               <div className="relative z-10 flex items-center justify-between border-t border-white/[0.07] pt-3.5 text-xs">
                 <div className="font-mono-num text-zinc-400">
-                  W <span className="text-white font-semibold">{entry.wins}</span>
+                  <span className="text-white font-semibold">{entry.wins}-{entry.losses}</span>
                   <span className="mx-2 text-zinc-600">·</span>
-                  L <span className="text-white font-semibold">{entry.losses}</span>
+                  PD{' '}
+                  <span
+                    className={`font-semibold ${
+                      entry.pointDiff > 0
+                        ? 'text-[#00E676]'
+                        : entry.pointDiff < 0
+                        ? 'text-red-300'
+                        : 'text-zinc-300'
+                    }`}
+                  >
+                    {pdLabel}
+                  </span>
                   <span className="mx-2 text-zinc-600">·</span>
-                  PTS <span className="text-white font-semibold">{entry.pointsFor}</span>
+                  <span className="text-[#00E676] font-bold">{entry.points} PTS</span>
                 </div>
                 {isChampion ? (
                   <Trophy className="h-4 w-4 text-[#00E676]" />
-                ) : team.hasBye ? (
+                ) : entry.qualified ? (
                   <Award className="h-4 w-4 text-[#00E676]/80" />
                 ) : (
                   <ChevronRight className="h-4 w-4 text-zinc-600 group-hover:text-[#00E676] transition-colors" />
@@ -124,7 +149,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
             <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4">
               <div>
                 <div className="text-xs font-mono-num" style={{ color: selected.team.accentColor }}>
-                  {selected.team.name} · {selected.stage}
+                  Rank #{selected.rank} · {selected.team.name} · {selected.stage}
                 </div>
                 <h2 className="font-display text-3xl font-bold text-white mt-1">
                   {selected.team.player1} + {selected.team.player2}
@@ -143,24 +168,38 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
 
             <div className="grid grid-cols-4 gap-3 my-5 text-center">
               <div className="rounded-xl bg-black/35 border border-white/[0.06] py-3">
-                <div className="font-mono-num text-xl font-bold text-white">{selected.played}</div>
-                <div className="text-[11px] text-zinc-500">Played</div>
+                <div className="font-mono-num text-xl font-bold text-white">#{selected.rank}</div>
+                <div className="text-[11px] text-zinc-500">Rank</div>
               </div>
               <div className="rounded-xl bg-black/35 border border-white/[0.06] py-3">
-                <div className="font-mono-num text-xl font-bold text-[#00E676]">{selected.wins}</div>
-                <div className="text-[11px] text-zinc-500">Wins</div>
+                <div className="font-mono-num text-xl font-bold text-white">
+                  {selected.wins}-{selected.losses}
+                </div>
+                <div className="text-[11px] text-zinc-500">W-L</div>
               </div>
               <div className="rounded-xl bg-black/35 border border-white/[0.06] py-3">
-                <div className="font-mono-num text-xl font-bold text-white">{selected.setsWon}-{selected.setsLost}</div>
-                <div className="text-[11px] text-zinc-500">Sets</div>
+                <div
+                  className={`font-mono-num text-xl font-bold ${
+                    selected.pointDiff > 0
+                      ? 'text-[#00E676]'
+                      : selected.pointDiff < 0
+                      ? 'text-red-300'
+                      : 'text-white'
+                  }`}
+                >
+                  {selected.pointDiff > 0 ? `+${selected.pointDiff}` : selected.pointDiff}
+                </div>
+                <div className="text-[11px] text-zinc-500">PD</div>
               </div>
               <div className="rounded-xl bg-black/35 border border-white/[0.06] py-3">
-                <div className="font-mono-num text-xl font-bold text-white">{selected.pointsFor}</div>
-                <div className="text-[11px] text-zinc-500">Points</div>
+                <div className="font-mono-num text-xl font-bold text-[#00E676]">{selected.points}</div>
+                <div className="text-[11px] text-zinc-500">PTS</div>
               </div>
             </div>
 
-            <div className="text-xs font-medium text-zinc-400 mb-2">Tournament Matches</div>
+            <div className="text-xs font-medium text-zinc-400 mb-2">
+              Tournament Matches ({selectedMatches.length})
+            </div>
             <div className="space-y-2.5">
               {selectedMatches.length === 0 ? (
                 <p className="text-sm text-zinc-500 py-4">No matches currently assigned.</p>

@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LiveMatchCenterView } from './components/LiveMatchCenterView';
 import { MatchScoreModal } from './components/MatchScoreModal';
 import { Navbar } from './components/Navbar';
+import { StandingsView } from './components/StandingsView';
 import { TeamsView } from './components/TeamsView';
 import { TournamentProvider, useTournament } from './context/TournamentContext';
 import type { AppView, Match } from './types/tournament';
@@ -58,6 +59,9 @@ const AppShell: React.FC = () => {
                 onInspectMatch={handleInspectMatch}
               />
             )}
+            {activeView === 'standings' && (
+              <StandingsView onSelectView={handleSelectView} />
+            )}
             {activeView === 'bracket' && (
               <BracketView
                 onInspectMatch={handleInspectMatch}
@@ -84,11 +88,14 @@ const AppShell: React.FC = () => {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 lg:px-8 py-6 text-xs text-zinc-500">
           <span>{tournament.name}</span>
           <div className="flex items-center gap-6">
-            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-white transition-colors cursor-pointer">
-              Bracket
+            <button type="button" onClick={() => handleSelectView('standings')} className="hover:text-white transition-colors cursor-pointer">
+              Standings
             </button>
             <button type="button" onClick={() => handleSelectView('matches')} className="hover:text-white transition-colors cursor-pointer">
               Live Matches
+            </button>
+            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-white transition-colors cursor-pointer">
+              Bracket
             </button>
             <button type="button" onClick={() => handleSelectView('teams')} className="hover:text-white transition-colors cursor-pointer">
               Teams
@@ -103,7 +110,6 @@ const AppShell: React.FC = () => {
       <MatchScoreModal
         match={selectedMatch}
         onClose={() => setSelectedMatchId(null)}
-        onGoToAdmin={() => handleSelectView('admin')}
       />
 
       {toast && (

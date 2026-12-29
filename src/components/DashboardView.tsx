@@ -3,12 +3,13 @@ import {
   ArrowRight,
   Calendar,
   ChevronRight,
-  GitBranch,
+  Database,
+  ListOrdered,
   MapPin,
   Radio,
   Trophy,
 } from 'lucide-react';
-import { ASSETS } from '../data/seedData';
+import { ASSETS, TOTAL_LEAGUE_MATCHES, TOTAL_MATCHES } from '../data/seedData';
 import { useTournament } from '../context/TournamentContext';
 import {
   formatSchedule,
@@ -29,26 +30,58 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSelectView,
   onInspectMatch,
 }) => {
-  const { tournament, teams, matches, championTeam } = useTournament();
+  const {
+    tournament,
+    teams,
+    matches,
+    standings,
+    leagueCompletedCount,
+    leagueDone,
+    championTeam,
+    needsMigrationToRR,
+    busy,
+    syncInitialData,
+  } = useTournament();
 
-  const totalMatches = matches.length || 6;
   const completedCount = matches.filter((m) => m.status === 'completed').length;
   const liveMatches = matches.filter((m) => m.status === 'live');
-  const progressPercent = Math.round((completedCount / totalMatches) * 100);
+  const progressPercent = Math.round((completedCount / TOTAL_MATCHES) * 100);
   const spotlightMatch = getSpotlightMatch(matches);
 
-  const qfDone = matches.filter((m) => m.round === 'quarterfinal' && m.status === 'completed').length;
-  const sfDone = matches.filter((m) => m.round === 'semifinal' && m.status === 'completed').length;
-  const finalDone = matches.some((m) => m.round === 'final' && m.status === 'completed');
-
+  const koDone = matches.filter((m) => m.round !== 'league' && m.status === 'completed').length;
   const spotlightA = spotlightMatch ? getTeamById(teams, spotlightMatch.teamAId) : undefined;
   const spotlightB = spotlightMatch ? getTeamById(teams, spotlightMatch.teamBId) : undefined;
-  const upcomingMatches = matches.filter((m) => m.status !== 'completed').slice(0, 4);
+  const upcomingMatches = matches.filter((m) => m.status !== 'completed').slice(0, 5);
 
   return (
-    <div className="space-y-10 sm:space-y-14 pb-10 animate-fade-up">
+    <div className="space-y-10 sm:space-y-12 pb-10 animate-fade-up">
+      {/* Migration banner if Firestore still holds legacy 6-match knockout */}
+      {needsMigrationToRR && (
+        <div className="rounded-2xl border border-[#00E676]/45 bg-[#0d1812] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Database className="h-5 w-5 text-[#00E676] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-sm font-semibold text-white">
+                Sync New Round Robin + Knockout Fixtures to Database
+              </h2>
+              <p className="mt-1 text-xs text-zinc-300 leading-relaxed">
+                Your database has older knockout-only records. Click Sync to save all 21 unique Round Robin league matches + 3 knockout matches to Firestore.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={syncInitialData}
+            className="rounded-lg bg-[#00E676] hover:bg-[#00C853] px-4 py-2.5 text-xs font-semibold text-[#060807] cursor-pointer whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50"
+          >
+            {busy ? 'Syncing...' : 'Sync 24 Matches Now'}
+          </button>
+        </div>
+      )}
+
       {/* Full-Bleed Atmospheric Hero */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060807] min-h-[420px] sm:min-h-[470px] flex items-end">
+      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060807] min-h-[410px] sm:min-h-[460px] flex items-end">
         <SafeImage
           src={ASSETS.heroArena}
           alt="Feathered shuttlecock over a dark championship badminton court"
@@ -88,17 +121,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </h1>
 
               <p className="mt-4 max-w-xl text-sm sm:text-base text-zinc-300 leading-relaxed">
-                Seven doubles pairs, one elimination bracket, six high-stakes matches. Track live scores, automatic bracket advancement, and the road to the 2026 trophy.
+                All 7 doubles pairs play every opponent once in a 21-match Round Robin league. The top 4 teams advance automatically to the Semi Finals and Grand Final.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onSelectView('bracket')}
+                  onClick={() => onSelectView('standings')}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-6 py-3 text-sm font-semibold text-[#060807] transition-colors cursor-pointer min-h-[44px] whitespace-nowrap"
                 >
-                  <GitBranch className="h-4 w-4" />
-                  View Bracket
+                  <ListOrdered className="h-4 w-4" />
+                  Live Point Table
                 </button>
                 <button
                   type="button"
@@ -113,7 +146,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   ) : (
                     <>
                       <Radio className="h-4 w-4 text-[#00E676]" />
-                      Live Match Center
+                      All 24 Matches
                     </>
                   )}
                 </button>
@@ -146,212 +179,132 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section aria-label="Tournament overview statistics">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08]">
           <div className="bg-[#0b0f0d] p-5 sm:p-6">
-            <div className="text-xs text-zinc-400">Total Teams</div>
+            <div className="text-xs text-zinc-400">Teams & Players</div>
             <div className="mt-2 font-mono-num text-3xl sm:text-4xl font-bold text-white">7</div>
-            <div className="mt-1 text-xs text-zinc-500">1 BYE · 6 in Quarter Finals</div>
+            <div className="mt-1 text-xs text-zinc-500">14 players · 6 league games each</div>
           </div>
           <div className="bg-[#0b0f0d] p-5 sm:p-6">
-            <div className="text-xs text-zinc-400">Total Players</div>
-            <div className="mt-2 font-mono-num text-3xl sm:text-4xl font-bold text-white">14</div>
-            <div className="mt-1 text-xs text-zinc-500">Doubles Championship</div>
+            <div className="text-xs text-zinc-400">League Stage</div>
+            <div className="mt-2 font-mono-num text-3xl sm:text-4xl font-bold text-white">
+              {leagueCompletedCount}
+              <span className="text-lg text-zinc-500">/{TOTAL_LEAGUE_MATCHES}</span>
+            </div>
+            <div className="mt-1 text-xs text-zinc-500">Win = 2 PTS · Loss = 0 PTS</div>
           </div>
           <div className="bg-[#0b0f0d] p-5 sm:p-6">
-            <div className="text-xs text-zinc-400">Total Matches</div>
-            <div className="mt-2 font-mono-num text-3xl sm:text-4xl font-bold text-white">6</div>
-            <div className="mt-1 text-xs text-zinc-500">3 QF · 2 SF · 1 Final</div>
+            <div className="text-xs text-zinc-400">Knockout Stage</div>
+            <div className="mt-2 font-mono-num text-3xl sm:text-4xl font-bold text-white">
+              {koDone}
+              <span className="text-lg text-zinc-500">/3</span>
+            </div>
+            <div className="mt-1 text-xs text-zinc-500">
+              {leagueDone ? 'Unlocked · Top 4 playing' : 'Unlocks after league'}
+            </div>
           </div>
           <div className="bg-[#0b0f0d] p-5 sm:p-6">
-            <div className="text-xs text-zinc-400">Progress</div>
+            <div className="text-xs text-zinc-400">Total Progress</div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="font-mono-num text-3xl sm:text-4xl font-bold text-[#00E676]">
                 {progressPercent}%
               </span>
               <span className="font-mono-num text-xs text-zinc-400">
-                {completedCount}/{totalMatches}
+                {completedCount}/{TOTAL_MATCHES}
               </span>
             </div>
             <div className="mt-1 text-xs text-zinc-500">
               {liveMatches.length > 0
                 ? `${liveMatches.length} live on court`
-                : finalDone
-                ? 'Tournament finished'
-                : 'Knockout underway'}
+                : championTeam
+                ? 'Champion crowned'
+                : 'Round Robin + Top 4'}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Tournament Progress Tracker */}
-      <section className="glass-panel rounded-2xl p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Tournament Progress
-            </h2>
-            <p className="mt-1 text-sm text-zinc-400">
-              Team 1 (Shrabon + Likhon) holds the automatic Quarter Final BYE into Semi Final 1.
-            </p>
-          </div>
-          <div className="font-mono-num text-sm text-[#00E676] whitespace-nowrap">
-            {completedCount} of {totalMatches} Completed
-          </div>
-        </div>
-
-        {/* Continuous progress rail */}
-        <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
-          <div
-            className="h-full rounded-full bg-[#00E676] transition-transform duration-500 origin-left"
-            style={{ transform: `scaleX(${Math.max(0.02, completedCount / totalMatches)})` }}
-          />
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="border-t border-white/[0.08] pt-4">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Round 1 · Quarter Finals</span>
-              <span className="font-mono-num text-white">{qfDone}/3</span>
-            </div>
-            <p className="mt-2 text-sm text-zinc-200 font-medium">Matches 1, 2 & 3</p>
-            <p className="mt-0.5 text-xs text-zinc-500">Team 1 advances automatically via BYE</p>
-          </div>
-          <div className="border-t border-white/[0.08] pt-4">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Round 2 · Semi Finals</span>
-              <span className="font-mono-num text-white">{sfDone}/2</span>
-            </div>
-            <p className="mt-2 text-sm text-zinc-200 font-medium">Matches 4 & 5</p>
-            <p className="mt-0.5 text-xs text-zinc-500">Winners meet in the Grand Final</p>
-          </div>
-          <div className="border-t border-white/[0.08] pt-4">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span>Round 3 · Grand Final</span>
-              <span className="font-mono-num text-white">{finalDone ? '1/1' : '0/1'}</span>
-            </div>
-            <p className="mt-2 text-sm text-zinc-200 font-medium">Match 6 · Championship</p>
-            <p className="mt-0.5 text-xs text-zinc-500">Decides the 2026 Friends Champion</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Match Spotlight + Upcoming Fixtures Split */}
+      {/* Live Mini Point Table + Spotlight */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Featured Spotlight Card */}
-        {spotlightMatch && (
-          <div className="lg:col-span-7 relative overflow-hidden rounded-2xl border border-white/[0.09] flex flex-col justify-between min-h-[300px]">
-            <SafeImage
-              src={ASSETS.courtBanner}
-              alt="Illuminated badminton court net"
-              className="absolute inset-0 h-full w-full object-cover opacity-65"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#060807] via-[#060807]/80 to-[#060807]/45"
-            />
-
-            <div className="relative z-10 p-6 sm:p-8 flex flex-col h-full justify-between">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-medium">
-                  <span
-                    className={
-                      spotlightMatch.status === 'live'
-                        ? 'text-[#00E676] font-semibold'
-                        : 'text-zinc-300'
-                    }
-                  >
-                    {spotlightMatch.status === 'live'
-                      ? 'LIVE NOW'
-                      : spotlightMatch.status === 'completed'
-                      ? 'CHAMPIONSHIP RESULT'
-                      : 'UP NEXT'}
-                  </span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-zinc-300">{spotlightMatch.roundLabel}</span>
-                </div>
-                <span className="font-mono-num text-xs text-zinc-300">
-                  Match {spotlightMatch.matchNumber}
-                </span>
-              </div>
-
-              <div className="my-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-                <div>
-                  <div className="text-xs font-mono-num text-zinc-400">
-                    {spotlightA ? spotlightA.name : 'TBD'}
-                  </div>
-                  <div className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mt-1">
-                    {formatTeamDisplay(spotlightA, spotlightMatch.teamALabel)}
-                  </div>
-                </div>
-
-                <div className="text-center px-2">
-                  {spotlightMatch.status === 'upcoming' ? (
-                    <span className="font-display text-2xl sm:text-3xl font-bold text-[#00E676]">
-                      VS
-                    </span>
-                  ) : (
-                    <div className="font-mono-num text-3xl sm:text-5xl font-bold text-white whitespace-nowrap">
-                      {spotlightMatch.scoreA}
-                      <span className="mx-1.5 text-zinc-600">:</span>
-                      {spotlightMatch.scoreB}
-                    </div>
-                  )}
-                </div>
-
-                <div className="text-right">
-                  <div className="text-xs font-mono-num text-zinc-400">
-                    {spotlightB ? spotlightB.name : 'TBD'}
-                  </div>
-                  <div className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight mt-1">
-                    {formatTeamDisplay(spotlightB, spotlightMatch.teamBLabel)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#00E676]" />
-                    {spotlightMatch.court}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono-num">
-                    <Calendar className="h-3.5 w-3.5 text-[#00E676]" />
-                    {formatSchedule(spotlightMatch.scheduledDate, spotlightMatch.scheduledTime)}
-                  </span>
-                  {spotlightMatch.sets.length > 0 && (
-                    <span className="font-mono-num text-zinc-400">
-                      {formatSetLine(spotlightMatch.sets)}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onInspectMatch(spotlightMatch)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00E676] hover:text-[#33eb91] cursor-pointer whitespace-nowrap"
-                >
-                  Open Scoreboard
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
+        {/* Compact Points Table */}
+        <div className="lg:col-span-7 glass-panel rounded-2xl p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Point Table Snapshot
+              </h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Top 4 teams advance to the Semi Finals (R1 vs R4 · R2 vs R3).
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => onSelectView('standings')}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#00E676] hover:text-[#33eb91] cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Full Table
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
-        )}
+
+          <div className="overflow-x-auto flex-1">
+            <table className="w-full text-left border-collapse min-w-[440px]">
+              <thead>
+                <tr className="border-b border-white/[0.08] text-xs font-medium text-zinc-400">
+                  <th className="py-2.5 pr-2 w-8">#</th>
+                  <th className="py-2.5 px-2">Team</th>
+                  <th className="py-2.5 px-2 text-center">P</th>
+                  <th className="py-2.5 px-2 text-center">W</th>
+                  <th className="py-2.5 px-2 text-center">L</th>
+                  <th className="py-2.5 px-2 text-center">PD</th>
+                  <th className="py-2.5 pl-2 text-center text-white">PTS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05] text-sm">
+                {standings.map((row, idx) => (
+                  <tr
+                    key={row.team.id}
+                    className={`${idx === 3 ? 'border-b border-b-[#00E676]/45' : ''} ${
+                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#00E676]/[0.03]' : ''
+                    }`}
+                  >
+                    <td className={`py-2.5 pr-2 font-mono-num text-xs font-bold ${row.rank <= 4 ? 'text-[#00E676]' : 'text-zinc-500'}`}>
+                      {row.rank}
+                    </td>
+                    <td className="py-2.5 px-2 font-medium text-white truncate max-w-[200px]">
+                      {row.team.player1} + {row.team.player2}
+                    </td>
+                    <td className="py-2.5 px-2 text-center font-mono-num text-xs text-zinc-400">{row.played}</td>
+                    <td className="py-2.5 px-2 text-center font-mono-num text-xs text-white">{row.wins}</td>
+                    <td className="py-2.5 px-2 text-center font-mono-num text-xs text-zinc-500">{row.losses}</td>
+                    <td className={`py-2.5 px-2 text-center font-mono-num text-xs ${row.pointDiff > 0 ? 'text-[#00E676]' : row.pointDiff < 0 ? 'text-red-300' : 'text-zinc-400'}`}>
+                      {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
+                    </td>
+                    <td className="py-2.5 pl-2 text-center font-mono-num text-sm font-bold text-white">
+                      {row.points}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         {/* Upcoming Fixture Queue */}
         <div className="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-4 mb-4">
             <h2 className="font-display text-2xl font-bold text-white">
-              {upcomingMatches.length > 0 ? 'Upcoming Schedule' : 'Completed Fixtures'}
+              {upcomingMatches.length > 0 ? 'Next Fixtures' : 'Recent Results'}
             </h2>
             <button
               type="button"
               onClick={() => onSelectView('matches')}
               className="text-xs font-medium text-[#00E676] hover:text-[#33eb91] cursor-pointer whitespace-nowrap"
             >
-              All 6 Matches
+              All 24 Matches
             </button>
           </div>
 
           <div className="divide-y divide-white/[0.06] flex-1">
-            {(upcomingMatches.length > 0 ? upcomingMatches : matches.slice(0, 4)).map((m) => {
+            {(upcomingMatches.length > 0 ? upcomingMatches : matches.slice(-4)).map((m) => {
               const tA = getTeamById(teams, m.teamAId);
               const tB = getTeamById(teams, m.teamBId);
               return (
@@ -359,7 +312,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => onInspectMatch(m)}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] -mx-2 px-2 rounded-lg transition-colors cursor-pointer group"
+                  className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] -mx-2 px-2 rounded-lg transition-colors cursor-pointer group"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -373,7 +326,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </>
                       )}
                     </div>
-                    <div className="mt-1 text-sm font-medium text-white truncate">
+                    <div className="mt-0.5 text-sm font-medium text-white truncate">
                       {formatTeamDisplay(tA, m.teamALabel)} <span className="text-zinc-500">vs</span>{' '}
                       {formatTeamDisplay(tB, m.teamBLabel)}
                     </div>
@@ -388,6 +341,69 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Featured Court Banner */}
+      {spotlightMatch && (
+        <section className="relative overflow-hidden rounded-2xl border border-white/[0.09] min-h-[240px]">
+          <SafeImage
+            src={ASSETS.courtBanner}
+            alt="Illuminated badminton court net"
+            className="absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#060807] via-[#060807]/85 to-[#060807]/60"
+          />
+          <div className="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium">
+                <span className={spotlightMatch.status === 'live' ? 'text-[#00E676] font-semibold' : 'text-zinc-300'}>
+                  {spotlightMatch.status === 'live'
+                    ? 'LIVE NOW'
+                    : spotlightMatch.status === 'completed'
+                    ? 'FINAL RESULT'
+                    : 'FEATURED FIXTURE'}
+                </span>
+                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span className="text-zinc-300">Match {spotlightMatch.matchNumber} · {spotlightMatch.roundLabel}</span>
+              </div>
+              <div className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+                {formatTeamDisplay(spotlightA, spotlightMatch.teamALabel)}
+                <span className="mx-3 text-[#00E676]">
+                  {spotlightMatch.status === 'upcoming'
+                    ? 'VS'
+                    : `${spotlightMatch.scoreA} : ${spotlightMatch.scoreB}`}
+                </span>
+                {formatTeamDisplay(spotlightB, spotlightMatch.teamBLabel)}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[#00E676]" />
+                  {spotlightMatch.court}
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono-num">
+                  <Calendar className="h-3.5 w-3.5 text-[#00E676]" />
+                  {formatSchedule(spotlightMatch.scheduledDate, spotlightMatch.scheduledTime)}
+                </span>
+                {spotlightMatch.sets.length > 0 && (
+                  <span className="font-mono-num text-zinc-400">
+                    {formatSetLine(spotlightMatch.sets)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onInspectMatch(spotlightMatch)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-3 text-xs font-semibold text-[#060807] cursor-pointer whitespace-nowrap shrink-0 min-h-[42px]"
+            >
+              Open Scoreboard
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 };

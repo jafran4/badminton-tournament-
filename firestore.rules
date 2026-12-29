@@ -31,27 +31,33 @@ service cloud.firestore {
       return val is string && val.size() <= 32 && val.matches('^(|team-[1-7])$');
     }
 
+    function isValidMatchId(val) {
+      return val is string && val.size() <= 32 && val.matches('^match-([1-9]|1[0-9]|2[0-4])$');
+    }
+
     function isValidOptionalMatchId(val) {
-      return val is string && val.size() <= 32 && val.matches('^(|match-[1-6])$');
+      return val is string && val.size() <= 32 && val.matches('^(|match-([1-9]|1[0-9]|2[0-4]))$');
     }
 
     // --- Entity Validation Blueprints ---
     function isValidTournament(data) {
       return data.keys().hasAll([
-        'id', 'name', 'venue', 'season', 'format', 'status',
-        'completedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
+        'id', 'name', 'venue', 'season', 'format', 'formatMode', 'status',
+        'completedMatches', 'leagueCompletedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'id', 'name', 'venue', 'season', 'format', 'status',
-        'completedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
+        'id', 'name', 'venue', 'season', 'format', 'formatMode', 'status',
+        'completedMatches', 'leagueCompletedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
       ])
       && data.id is string && data.id.size() > 0 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
       && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
       && data.venue is string && data.venue.size() >= 1 && data.venue.size() <= 100
       && data.season is string && data.season.size() >= 4 && data.season.size() <= 16
       && data.format is string && data.format.size() >= 2 && data.format.size() <= 80
+      && data.formatMode == 'round_robin_knockout'
       && data.status in ['upcoming', 'live', 'completed']
-      && data.completedMatches is int && data.completedMatches >= 0 && data.completedMatches <= 6
+      && data.completedMatches is int && data.completedMatches >= 0 && data.completedMatches <= 24
+      && data.leagueCompletedMatches is int && data.leagueCompletedMatches >= 0 && data.leagueCompletedMatches <= 21
       && isValidOptionalTeamId(data.championTeamId)
       && isValidOptionalTeamId(data.runnerUpTeamId)
       && (data.status != 'completed' || (data.championTeamId != '' && data.championTeamId != data.runnerUpTeamId))
@@ -74,7 +80,7 @@ service cloud.firestore {
       && data.player2 is string && data.player2.size() >= 1 && data.player2.size() <= 50
       && data.tagline is string && data.tagline.size() <= 80
       && data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9a-fA-F]{6}$')
-      && data.seedLabel in ['BYE', 'QF']
+      && data.seedLabel in ['RR', 'BYE', 'QF']
       && data.hasBye is bool
       && data.updatedAt == request.time;
     }
@@ -97,22 +103,23 @@ service cloud.firestore {
 
     function isValidMatch(data) {
       return data.keys().hasAll([
-        'id', 'matchNumber', 'round', 'roundLabel', 'court',
+        'id', 'matchNumber', 'round', 'leagueRound', 'roundLabel', 'court',
         'scheduledDate', 'scheduledTime', 'status',
         'teamAId', 'teamBId', 'teamALabel', 'teamBLabel',
         'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
         'winnerTeamId', 'nextMatchId', 'nextSlot', 'notes', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'id', 'matchNumber', 'round', 'roundLabel', 'court',
+        'id', 'matchNumber', 'round', 'leagueRound', 'roundLabel', 'court',
         'scheduledDate', 'scheduledTime', 'status',
         'teamAId', 'teamBId', 'teamALabel', 'teamBLabel',
         'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
         'winnerTeamId', 'nextMatchId', 'nextSlot', 'notes', 'updatedAt'
       ])
-      && data.id is string && data.id.size() <= 32 && data.id.matches('^match-[1-6]$')
-      && data.matchNumber is int && data.matchNumber >= 1 && data.matchNumber <= 6
-      && data.round in ['quarterfinal', 'semifinal', 'final']
+      && isValidMatchId(data.id)
+      && data.matchNumber is int && data.matchNumber >= 1 && data.matchNumber <= 24
+      && data.round in ['league', 'semifinal', 'final']
+      && data.leagueRound is int && data.leagueRound >= 0 && data.leagueRound <= 7
       && data.roundLabel is string && data.roundLabel.size() >= 2 && data.roundLabel.size() <= 40
       && data.court is string && data.court.size() >= 1 && data.court.size() <= 40
       && data.scheduledDate is string && data.scheduledDate.size() <= 20 && data.scheduledDate.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$')
@@ -154,8 +161,8 @@ service cloud.firestore {
         && isValidTournament(incoming())
         && incoming().id == existing().id
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'venue', 'season', 'format', 'status',
-          'completedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
+          'name', 'venue', 'season', 'format', 'formatMode', 'status',
+          'completedMatches', 'leagueCompletedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
         ]);
       allow delete: if false;
     }
@@ -175,25 +182,46 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function isLegacyMatchUpgrade() {
+      return !('leagueRound' in existing())
+        && existing().id == incoming().id
+        && existing().matchNumber is int
+        && existing().matchNumber >= 1
+        && existing().matchNumber <= 6;
+    }
+
     // --- Open Matches Collection (Non-PII, Schema-Validated) ---
     match /matches/{matchId} {
       allow get: if isValidId(matchId) && (resource == null || resource.data.matchNumber is int);
-      allow list: if resource.data.matchNumber >= 1 && resource.data.matchNumber <= 6;
-      allow create: if isValidId(matchId) && matchId.matches('^match-[1-6]$') && incoming().id == matchId && isValidMatch(incoming());
-      allow update: if isValidId(matchId)
-        && matchId.matches('^match-[1-6]$')
+      allow list: if resource.data.matchNumber >= 1 && resource.data.matchNumber <= 24;
+      allow create: if isValidMatchId(matchId) && incoming().id == matchId && isValidMatch(incoming());
+      allow update: if isValidMatchId(matchId)
         && isValidMatch(incoming())
         && incoming().id == existing().id
         && incoming().matchNumber == existing().matchNumber
-        && incoming().round == existing().round
-        && incoming().nextMatchId == existing().nextMatchId
-        && incoming().nextSlot == existing().nextSlot
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'court', 'scheduledDate', 'scheduledTime', 'status',
-          'teamAId', 'teamBId', 'teamALabel', 'teamBLabel',
-          'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
-          'winnerTeamId', 'notes', 'updatedAt'
-        ]);
+        && (
+          (
+            isLegacyMatchUpgrade()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'round', 'leagueRound', 'roundLabel', 'court', 'scheduledDate', 'scheduledTime', 'status',
+              'teamAId', 'teamBId', 'teamALabel', 'teamBLabel',
+              'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
+              'winnerTeamId', 'nextMatchId', 'nextSlot', 'notes', 'updatedAt'
+            ])
+          )
+          || (
+            incoming().round == existing().round
+            && incoming().leagueRound == existing().leagueRound
+            && incoming().nextMatchId == existing().nextMatchId
+            && incoming().nextSlot == existing().nextSlot
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'roundLabel', 'court', 'scheduledDate', 'scheduledTime', 'status',
+              'teamAId', 'teamBId', 'teamALabel', 'teamBLabel',
+              'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
+              'winnerTeamId', 'notes', 'updatedAt'
+            ])
+          )
+        );
       allow delete: if false;
     }
 

@@ -25,7 +25,7 @@ const CONFETTI_PIECES = [
 
 export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
   const { tournament, championTeam, runnerUpTeam, matches, standings } = useTournament();
-  const finalMatch = matches.find((m) => m.id === 'match-6');
+  const finalMatch = matches.find((m) => m.id === 'match-24');
   const activeContenders = standings.filter((s) => !s.eliminated);
 
   return (
@@ -122,7 +122,7 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
                 The Trophy Awaits Its Champions
               </h1>
               <p className="mt-4 text-sm sm:text-base text-zinc-300 max-w-lg mx-auto leading-relaxed">
-                Complete the Grand Final (Match 6) in the Admin Dashboard or Match Center to officially crown the winning doubles team here.
+                Complete all 21 Round Robin league matches, the Top 4 Semi Finals, and the Grand Final (Match 24) to officially crown the winning doubles team here.
               </p>
               <button
                 type="button"
@@ -149,54 +149,82 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[520px]">
+          <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
               <tr className="border-b border-white/[0.08] text-xs font-medium text-zinc-400">
+                <th className="py-3 pr-3 w-12">Rank</th>
                 <th className="py-3 pr-4">Team</th>
                 <th className="py-3 pr-4">Players</th>
                 <th className="py-3 pr-4">Stage</th>
                 <th className="py-3 pr-4 text-right">W-L</th>
-                <th className="py-3 text-right">Total Pts</th>
+                <th className="py-3 pr-4 text-right">PD</th>
+                <th className="py-3 text-right">PTS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.05] text-sm">
               {(championTeam ? standings : activeContenders)
                 .slice()
                 .sort((a, b) => {
-                  const rank = (s: string) =>
+                  const stageOrder = (s: string) =>
                     s === 'Champion'
                       ? 0
                       : s === 'Runner-Up'
                       ? 1
-                      : s === 'BYE to Semi Final' || s === 'Active'
-                      ? 2
                       : s === 'Semi-Finalist'
+                      ? 2
+                      : s === 'Qualified (SF)' || s === 'Top 4 Pace'
                       ? 3
-                      : 4;
-                  const diff = rank(a.stage) - rank(b.stage);
+                      : s === 'In League'
+                      ? 4
+                      : 5;
+                  const diff = stageOrder(a.stage) - stageOrder(b.stage);
                   if (diff !== 0) return diff;
-                  if (b.wins !== a.wins) return b.wins - a.wins;
-                  return b.pointsFor - a.pointsFor;
+                  return a.rank - b.rank;
                 })
-                .map((row) => (
-                  <tr key={row.team.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="py-3.5 pr-4 font-mono-num text-xs font-semibold" style={{ color: row.team.accentColor }}>
-                      {row.team.name}
-                    </td>
-                    <td className="py-3.5 pr-4 font-medium text-white">
-                      {row.team.player1} + {row.team.player2}
-                    </td>
-                    <td className={`py-3.5 pr-4 text-xs ${row.stage === 'Champion' ? 'text-[#00E676] font-semibold' : 'text-zinc-400'}`}>
-                      {row.stage}
-                    </td>
-                    <td className="py-3.5 pr-4 text-right font-mono-num text-zinc-200">
-                      {row.wins}-{row.losses}
-                    </td>
-                    <td className="py-3.5 text-right font-mono-num text-white">
-                      {row.pointsFor}
-                    </td>
-                  </tr>
-                ))}
+                .map((row) => {
+                  const pdLabel = row.pointDiff > 0 ? `+${row.pointDiff}` : `${row.pointDiff}`;
+                  return (
+                    <tr key={row.team.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="py-3.5 pr-3 font-mono-num text-xs font-semibold text-zinc-300">
+                        #{row.rank}
+                      </td>
+                      <td className="py-3.5 pr-4 font-mono-num text-xs font-semibold" style={{ color: row.team.accentColor }}>
+                        {row.team.name}
+                      </td>
+                      <td className="py-3.5 pr-4 font-medium text-white">
+                        {row.team.player1} + {row.team.player2}
+                      </td>
+                      <td
+                        className={`py-3.5 pr-4 text-xs ${
+                          row.stage === 'Champion' || row.stage === 'Qualified (SF)'
+                            ? 'text-[#00E676] font-semibold'
+                            : row.eliminated
+                            ? 'text-zinc-500'
+                            : 'text-zinc-300'
+                        }`}
+                      >
+                        {row.stage}
+                      </td>
+                      <td className="py-3.5 pr-4 text-right font-mono-num text-zinc-200">
+                        {row.wins}-{row.losses}
+                      </td>
+                      <td
+                        className={`py-3.5 pr-4 text-right font-mono-num ${
+                          row.pointDiff > 0
+                            ? 'text-[#00E676]'
+                            : row.pointDiff < 0
+                            ? 'text-red-300'
+                            : 'text-zinc-400'
+                        }`}
+                      >
+                        {pdLabel}
+                      </td>
+                      <td className="py-3.5 text-right font-mono-num font-bold text-white">
+                        {row.points}
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
