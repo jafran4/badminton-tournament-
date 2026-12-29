@@ -57,9 +57,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     <div className="space-y-10 sm:space-y-12 pb-10 animate-fade-up">
       {/* Migration banner if Firestore still holds legacy 6-match knockout */}
       {needsMigrationToRR && (
-        <div className="glass-panel-gold rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="glass-panel-ice rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Database className="h-5 w-5 text-[#F5B700] shrink-0 mt-0.5" />
+            <Database className="h-5 w-5 text-[#7DD3FC] shrink-0 mt-0.5" />
             <div>
               <h2 className="text-sm font-semibold text-white">
                 Sync New Round Robin + Knockout Fixtures to Database
@@ -73,7 +73,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             type="button"
             disabled={busy}
             onClick={syncInitialData}
-            className="liquid-btn-gold w-full sm:w-auto rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 min-h-[42px] disabled:opacity-50"
+            className="liquid-btn-ice w-full sm:w-auto rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 min-h-[42px] disabled:opacity-50"
           >
             {busy ? 'Syncing...' : 'Sync 24 Matches Now'}
           </button>
@@ -90,11 +90,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#080405]/92 via-[#1c0a0d]/55 to-[#080405]/25"
+          className="absolute inset-0 bg-gradient-to-t from-[#050A12]/92 via-[#0a1b33]/55 to-[#050A12]/25"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#080405]/88 via-[#260c10]/45 to-transparent"
+          className="absolute inset-0 bg-gradient-to-r from-[#050A12]/88 via-[#0e2240]/45 to-transparent"
         />
         <div
           aria-hidden="true"
@@ -108,12 +108,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <SafeImage
                   src={ASSETS.emblem}
                   alt="Championship Logo"
-                  className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl object-cover border border-[#F5B700]/45 shrink-0"
+                  className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl object-cover border border-[#7DD3FC]/45 shrink-0"
                 />
                 <div className="text-xs font-medium text-zinc-200 leading-snug">
                   <span>{tournament.venue}</span>
                   <span aria-hidden="true" className="mx-2 text-zinc-500">·</span>
-                  <span className="text-[#F5B700] font-semibold">{tournament.format}</span>
+                  <span className="text-[#7DD3FC] font-semibold">{tournament.format}</span>
                 </div>
               </div>
 
@@ -132,7 +132,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectView('standings')}
-                  className="liquid-btn-gold inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold cursor-pointer min-h-[46px] whitespace-nowrap"
+                  className="liquid-btn-ice inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold cursor-pointer min-h-[46px] whitespace-nowrap"
                 >
                   <ListOrdered className="h-4 w-4" />
                   Live Point Table
@@ -140,16 +140,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectView(championTeam ? 'champion' : 'matches')}
-                  className="liquid-btn-red inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold cursor-pointer min-h-[46px] whitespace-nowrap"
+                  className="liquid-btn-frost inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold cursor-pointer min-h-[46px] whitespace-nowrap"
                 >
                   {championTeam ? (
                     <>
-                      <Trophy className="h-4 w-4 text-[#F5B700]" />
+                      <Trophy className="h-4 w-4 text-[#7DD3FC]" />
                       See Champion
                     </>
                   ) : (
                     <>
-                      <Radio className="h-4 w-4 text-[#F5B700]" />
+                      <Radio className="h-4 w-4 text-[#7DD3FC]" />
                       All 24 Matches
                     </>
                   )}
@@ -161,9 +161,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectView('champion')}
-                className="glass-panel-gold rounded-2xl p-5 text-left hover:border-[#F5B700] transition-colors cursor-pointer max-w-xs w-full shrink-0"
+                className="glass-panel-ice rounded-2xl p-5 text-left hover:border-[#7DD3FC] transition-colors cursor-pointer max-w-xs w-full shrink-0"
               >
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#F5B700]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#7DD3FC]">
                   <Trophy className="h-4 w-4" />
                   <span>{tournament.season} Champion</span>
                 </div>
@@ -205,17 +205,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {leagueDone ? 'Unlocked · Top 4 playing' : 'Unlocks after league'}
             </div>
           </div>
-          <div className="glass-panel-gold rounded-2xl p-4 sm:p-6">
-            <div className="text-xs text-amber-100/85">Total Progress</div>
+          <div className="glass-panel-ice rounded-2xl p-4 sm:p-6">
+            <div className="text-xs text-sky-100/90">Total Progress</div>
             <div className="mt-1.5 sm:mt-2 flex items-baseline gap-2">
-              <span className="font-mono-num text-3xl sm:text-4xl font-bold text-[#F5B700]">
+              <span className="font-mono-num text-3xl sm:text-4xl font-bold text-[#7DD3FC]">
                 {progressPercent}%
               </span>
               <span className="font-mono-num text-xs text-zinc-200/80">
                 {completedCount}/{TOTAL_MATCHES}
               </span>
             </div>
-            <div className="mt-1 text-[11px] sm:text-xs text-amber-100/75">
+            <div className="mt-1 text-[11px] sm:text-xs text-sky-100/80">
               {liveMatches.length > 0
                 ? `${liveMatches.length} live on court`
                 : championTeam
@@ -242,7 +242,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('standings')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B700] hover:text-[#FFD54F] cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] hover:text-[#BAE6FD] cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
             >
               Full Table
               <ArrowRight className="h-3.5 w-3.5" />
@@ -258,18 +258,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <th className="py-2.5 px-1.5 text-center hidden sm:table-cell">P</th>
                   <th className="py-2.5 px-1.5 text-center">W-L</th>
                   <th className="py-2.5 px-1.5 text-center">PD</th>
-                  <th className="py-2.5 pl-1.5 text-center text-[#F5B700]">PTS</th>
+                  <th className="py-2.5 pl-1.5 text-center text-[#7DD3FC]">PTS</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05] text-xs sm:text-sm">
                 {standings.map((row, idx) => (
                   <tr
                     key={row.team.id}
-                    className={`${idx === 3 ? 'border-b border-b-[#F5B700]/50' : ''} ${
-                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#F5B700]/[0.05]' : ''
+                    className={`${idx === 3 ? 'border-b border-b-[#7DD3FC]/50' : ''} ${
+                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#7DD3FC]/[0.05]' : ''
                     }`}
                   >
-                    <td className={`py-2.5 pr-1.5 font-mono-num text-xs font-bold ${row.rank <= 4 ? 'text-[#F5B700]' : 'text-zinc-500'}`}>
+                    <td className={`py-2.5 pr-1.5 font-mono-num text-xs font-bold ${row.rank <= 4 ? 'text-[#7DD3FC]' : 'text-zinc-500'}`}>
                       {row.rank}
                     </td>
                     <td className="py-2.5 px-1.5 font-medium text-white truncate max-w-[140px] sm:max-w-[220px]">
@@ -281,7 +281,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <td className="py-2.5 px-1.5 text-center font-mono-num text-xs text-zinc-200 whitespace-nowrap">
                       {row.wins}-{row.losses}
                     </td>
-                    <td className={`py-2.5 px-1.5 text-center font-mono-num text-xs font-semibold ${row.pointDiff > 0 ? 'text-[#F5B700]' : row.pointDiff < 0 ? 'text-[#EF4444]' : 'text-zinc-400'}`}>
+                    <td className={`py-2.5 px-1.5 text-center font-mono-num text-xs font-semibold ${row.pointDiff > 0 ? 'text-[#7DD3FC]' : row.pointDiff < 0 ? 'text-rose-300' : 'text-zinc-400'}`}>
                       {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
                     </td>
                     <td className="py-2.5 pl-1.5 text-center font-mono-num text-sm font-bold text-white">
@@ -303,7 +303,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectView('matches')}
-              className="text-xs font-semibold text-[#F5B700] hover:text-[#FFD54F] cursor-pointer whitespace-nowrap min-h-[36px]"
+              className="text-xs font-semibold text-[#7DD3FC] hover:text-[#BAE6FD] cursor-pointer whitespace-nowrap min-h-[36px]"
             >
               All 24 Matches
             </button>
@@ -322,13 +322,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs text-zinc-400">
-                      <span className="font-mono-num text-[#F5B700]">M{m.matchNumber}</span>
+                      <span className="font-mono-num text-[#7DD3FC]">M{m.matchNumber}</span>
                       <span aria-hidden="true">·</span>
                       <span>{m.roundLabel}</span>
                       {m.status === 'live' && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-bold text-[#EF4444]">LIVE</span>
+                          <span className="font-bold text-[#67E8F9]">LIVE</span>
                         </>
                       )}
                     </div>
@@ -340,7 +340,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {m.court} · {formatSchedule(m.scheduledDate, m.scheduledTime)}
                     </div>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:text-[#F5B700] shrink-0 transition-colors" />
+                  <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:text-[#7DD3FC] shrink-0 transition-colors" />
                 </button>
               );
             })}
@@ -358,12 +358,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#080405]/85 via-[#220b10]/65 to-[#080405]/50"
+            className="absolute inset-0 bg-gradient-to-r from-[#050A12]/85 via-[#0c1f3a]/65 to-[#050A12]/50"
           />
           <div className="relative z-10 p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                <span className={spotlightMatch.status === 'live' ? 'text-[#EF4444] font-bold' : 'text-[#F5B700] font-semibold'}>
+                <span className={spotlightMatch.status === 'live' ? 'text-[#67E8F9] font-bold' : 'text-[#7DD3FC] font-semibold'}>
                   {spotlightMatch.status === 'live'
                     ? 'LIVE NOW'
                     : spotlightMatch.status === 'completed'
@@ -375,7 +375,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="mt-2 font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
                 {formatTeamDisplay(spotlightA, spotlightMatch.teamALabel)}
-                <span className="mx-2.5 sm:mx-3 text-[#F5B700]">
+                <span className="mx-2.5 sm:mx-3 text-[#7DD3FC]">
                   {spotlightMatch.status === 'upcoming'
                     ? 'VS'
                     : `${spotlightMatch.scoreA} : ${spotlightMatch.scoreB}`}
@@ -384,11 +384,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-200">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#F5B700]" />
+                  <MapPin className="h-3.5 w-3.5 text-[#7DD3FC]" />
                   {spotlightMatch.court}
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono-num">
-                  <Calendar className="h-3.5 w-3.5 text-[#F5B700]" />
+                  <Calendar className="h-3.5 w-3.5 text-[#7DD3FC]" />
                   {formatSchedule(spotlightMatch.scheduledDate, spotlightMatch.scheduledTime)}
                 </span>
                 {spotlightMatch.sets.length > 0 && (
@@ -402,7 +402,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onInspectMatch(spotlightMatch)}
-              className="liquid-btn-gold w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
+              className="liquid-btn-ice w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
             >
               Open Scoreboard
               <ArrowRight className="h-3.5 w-3.5" />

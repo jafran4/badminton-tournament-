@@ -11,16 +11,16 @@ interface ChampionViewProps {
 }
 
 const CONFETTI_PIECES = [
-  { left: '8%', drift: '26px', delay: '0s', duration: '5.2s', color: '#F5B700' },
-  { left: '16%', drift: '-22px', delay: '1.1s', duration: '6.1s', color: '#F8FAFC' },
-  { left: '25%', drift: '30px', delay: '0.4s', duration: '5.6s', color: '#EF4444' },
-  { left: '36%', drift: '-18px', delay: '2.0s', duration: '6.4s', color: '#F5B700' },
-  { left: '47%', drift: '20px', delay: '0.8s', duration: '5.4s', color: '#FFD54F' },
-  { left: '58%', drift: '-30px', delay: '1.6s', duration: '5.9s', color: '#DC2626' },
+  { left: '8%', drift: '26px', delay: '0s', duration: '5.2s', color: '#7DD3FC' },
+  { left: '16%', drift: '-22px', delay: '1.1s', duration: '6.1s', color: '#F0F9FF' },
+  { left: '25%', drift: '30px', delay: '0.4s', duration: '5.6s', color: '#A5F3FC' },
+  { left: '36%', drift: '-18px', delay: '2.0s', duration: '6.4s', color: '#38BDF8' },
+  { left: '47%', drift: '20px', delay: '0.8s', duration: '5.4s', color: '#E0F2FE' },
+  { left: '58%', drift: '-30px', delay: '1.6s', duration: '5.9s', color: '#C7D2FE' },
   { left: '68%', drift: '24px', delay: '0.2s', duration: '6.2s', color: '#F8FAFC' },
-  { left: '78%', drift: '-24px', delay: '2.3s', duration: '5.3s', color: '#F5B700' },
-  { left: '88%', drift: '18px', delay: '1.0s', duration: '5.8s', color: '#EF4444' },
-  { left: '93%', drift: '-28px', delay: '0.6s', duration: '6.0s', color: '#F8FAFC' },
+  { left: '78%', drift: '-24px', delay: '2.3s', duration: '5.3s', color: '#7DD3FC' },
+  { left: '88%', drift: '18px', delay: '1.0s', duration: '5.8s', color: '#BAE6FD' },
+  { left: '93%', drift: '-28px', delay: '0.6s', duration: '6.0s', color: '#F0F9FF' },
 ];
 
 export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
@@ -39,13 +39,13 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#080405]/92 via-[#200b10]/55 to-[#080405]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#050A12]/92 via-[#0c1e38]/55 to-[#050A12]/55"
         />
 
-        {/* Subtle golden-red ambient halo behind trophy */}
+        {/* Subtle glacier-ice ambient halo behind trophy */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5B700]/20 blur-3xl animate-halo-pulse"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-300/25 blur-3xl animate-halo-pulse"
         />
 
         {/* Celebratory drift particles when champion is crowned */}
@@ -70,13 +70,13 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
         )}
 
         <div className="relative z-10 max-w-2xl mx-auto">
-          <div className="glass-panel-gold mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl text-[#F5B700] animate-trophy-float">
+          <div className="glass-panel-ice mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl text-[#7DD3FC] animate-trophy-float">
             <Trophy className="h-10 w-10" />
           </div>
 
           {championTeam ? (
             <>
-              <div className="text-xs font-mono-num font-bold tracking-wider text-[#F5B700]">
+              <div className="text-xs font-mono-num font-bold tracking-wider text-[#7DD3FC]">
                 CHAMPIONS · {tournament.season}
               </div>
               <h1
@@ -90,9 +90,9 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
               </p>
 
               {finalMatch && finalMatch.sets.length > 0 && (
-                <div className="glass-panel-gold mt-8 inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-5 rounded-2xl px-6 py-4 text-sm">
+                <div className="glass-panel-ice mt-8 inline-flex flex-col sm:flex-row items-center gap-3 sm:gap-5 rounded-2xl px-6 py-4 text-sm">
                   <span className="text-zinc-300">Grand Final Score</span>
-                  <span className="font-mono-num text-2xl font-bold text-[#F5B700]">
+                  <span className="font-mono-num text-2xl font-bold text-[#7DD3FC]">
                     {finalMatch.scoreA} : {finalMatch.scoreB}
                   </span>
                   <span className="font-mono-num text-xs text-zinc-200">
@@ -103,7 +103,7 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
 
               {runnerUpTeam && (
                 <div className="mt-6 flex items-center justify-center gap-2 text-sm text-zinc-300">
-                  <Award className="h-4 w-4 text-[#F5B700]" />
+                  <Award className="h-4 w-4 text-[#7DD3FC]" />
                   <span>
                     Runner-Up: <strong className="text-white">{runnerUpTeam.player1} + {runnerUpTeam.player2}</strong> ({runnerUpTeam.name})
                   </span>
@@ -112,7 +112,7 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
             </>
           ) : (
             <>
-              <div className="text-xs font-mono-num font-semibold text-[#F5B700]">
+              <div className="text-xs font-mono-num font-semibold text-[#7DD3FC]">
                 {tournament.name}
               </div>
               <h1
@@ -127,7 +127,7 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
               <button
                 type="button"
                 onClick={() => onSelectView('bracket')}
-                className="liquid-btn-gold mt-8 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold cursor-pointer min-h-[46px]"
+                className="liquid-btn-ice mt-8 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold cursor-pointer min-h-[46px]"
               >
                 <GitBranch className="h-4 w-4" />
                 Track the Bracket
@@ -197,9 +197,9 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
                       <td
                         className={`py-3.5 pr-4 text-xs ${
                           row.stage === 'Champion' || row.stage === 'Qualified (SF)'
-                            ? 'text-[#F5B700] font-semibold'
+                            ? 'text-[#7DD3FC] font-semibold'
                             : row.eliminated
-                            ? 'text-[#EF4444]'
+                            ? 'text-rose-300'
                             : 'text-zinc-300'
                         }`}
                       >
@@ -211,9 +211,9 @@ export const ChampionView: React.FC<ChampionViewProps> = ({ onSelectView }) => {
                       <td
                         className={`py-3.5 pr-4 text-right font-mono-num ${
                           row.pointDiff > 0
-                            ? 'text-[#F5B700]'
+                            ? 'text-[#7DD3FC]'
                             : row.pointDiff < 0
-                            ? 'text-[#EF4444]'
+                            ? 'text-rose-300'
                             : 'text-zinc-400'
                         }`}
                       >

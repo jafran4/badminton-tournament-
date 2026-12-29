@@ -20,7 +20,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#1C1110] via-[#120A0B] to-[#0B0708] text-[#F5B700]/75 ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#10233d] via-[#091526] to-[#050A12] text-[#7DD3FC]/75 ${className}`}
       >
         <svg viewBox="0 0 64 64" className="w-10 h-10" fill="none" aria-hidden="true">
           <path d="M18 14L32 42L46 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

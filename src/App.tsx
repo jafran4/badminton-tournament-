@@ -34,11 +34,12 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="relative min-h-screen bg-transparent text-white flex flex-col">
-      {/* Ambient Liquid Glass Light Field */}
+      {/* Ambient Winter Liquid Glass Light Field */}
       <div aria-hidden="true" className="liquid-backdrop">
-        <div className="liquid-orb liquid-orb-gold" />
-        <div className="liquid-orb liquid-orb-crimson" />
-        <div className="liquid-orb liquid-orb-pearl" />
+        <div className="liquid-orb liquid-orb-ice" />
+        <div className="liquid-orb liquid-orb-aurora" />
+        <div className="liquid-orb liquid-orb-snow" />
+        <div className="winter-snow-layer" />
       </div>
 
       <Navbar
@@ -95,19 +96,19 @@ const AppShell: React.FC = () => {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 lg:px-8 py-6 text-xs text-zinc-400">
           <span className="font-medium text-white">{tournament.name}</span>
           <div className="flex items-center gap-6">
-            <button type="button" onClick={() => handleSelectView('standings')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('standings')} className="hover:text-[#7DD3FC] transition-colors cursor-pointer">
               Standings
             </button>
-            <button type="button" onClick={() => handleSelectView('matches')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('matches')} className="hover:text-[#7DD3FC] transition-colors cursor-pointer">
               Live Matches
             </button>
-            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-[#7DD3FC] transition-colors cursor-pointer">
               Bracket
             </button>
-            <button type="button" onClick={() => handleSelectView('teams')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('teams')} className="hover:text-[#7DD3FC] transition-colors cursor-pointer">
               Teams
             </button>
-            <button type="button" onClick={() => handleSelectView('champion')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('champion')} className="hover:text-[#7DD3FC] transition-colors cursor-pointer">
               Champion
             </button>
           </div>
@@ -128,14 +129,14 @@ const AppShell: React.FC = () => {
           <div
             className={`glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 border ${
               toast.tone === 'success'
-                ? 'border-[#F5B700]/55 text-white'
+                ? 'border-[#7DD3FC]/55 text-white'
                 : toast.tone === 'error'
-                ? 'border-[#EF4444]/60 text-red-100'
+                ? 'border-rose-300/50 text-rose-100'
                 : 'border-white/20 text-zinc-100'
             }`}
           >
-            {toast.tone === 'success' && <CheckCircle2 className="h-4 w-4 text-[#F5B700] shrink-0" />}
-            {toast.tone === 'error' && <XCircle className="h-4 w-4 text-[#EF4444] shrink-0" />}
+            {toast.tone === 'success' && <CheckCircle2 className="h-4 w-4 text-[#7DD3FC] shrink-0" />}
+            {toast.tone === 'error' && <XCircle className="h-4 w-4 text-rose-300 shrink-0" />}
             {toast.tone === 'info' && <Info className="h-4 w-4 text-zinc-300 shrink-0" />}
             <span className="text-xs font-medium leading-snug">{toast.message}</span>
             <button

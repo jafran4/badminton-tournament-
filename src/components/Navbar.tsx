@@ -55,8 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               alt="Bandar Upazila Badminton Tournament Season 3 Emblem"
               className="h-8 w-8 rounded-xl object-cover border border-white/25 shadow-sm"
             />
-            <span className="font-display text-lg sm:text-xl font-bold tracking-wide text-white group-hover:text-[#F5B700] transition-colors whitespace-nowrap shrink-0">
-              BANDAR <span className="text-[#F5B700]">S3</span>
+            <span className="font-display text-lg sm:text-xl font-bold tracking-wide text-white group-hover:text-[#7DD3FC] transition-colors whitespace-nowrap shrink-0">
+              BANDAR <span className="text-[#7DD3FC]">S3</span>
             </span>
           </button>
 
@@ -70,18 +70,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => onSelectView(item.id)}
                   className={`relative py-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'text-[#F5B700]' : 'text-zinc-200/85 hover:text-white'
+                    active ? 'text-[#7DD3FC]' : 'text-zinc-200/85 hover:text-white'
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.id === 'matches' && hasLiveMatch && (
-                    <span className="ml-1.5 text-[11px] font-mono-num font-bold text-[#EF4444]">
+                    <span className="ml-1.5 text-[11px] font-mono-num font-bold text-[#67E8F9]">
                       LIVE
                     </span>
                   )}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#DC2626] via-[#F5B700] to-[#DC2626] transition-opacity duration-200 ${
+                    className={`absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#38BDF8] via-[#7DD3FC] to-[#38BDF8] transition-opacity duration-200 ${
                       active ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -97,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => onSelectView('admin')}
               className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-xl px-3.5 sm:px-4 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] sm:min-h-[40px] ${
                 activeView === 'admin' || isAdmin
-                  ? 'liquid-btn-gold'
+                  ? 'liquid-btn-ice'
                   : 'glass-inset text-white hover:bg-white/[0.12]'
               }`}
             >
@@ -124,14 +124,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onSelectView(item.id)}
                 className={`relative flex flex-col items-center justify-center gap-0.5 rounded-[18px] min-h-[48px] transition-all cursor-pointer active:scale-95 ${
                   active
-                    ? 'bg-gradient-to-b from-[#F5B700]/26 to-[#F5B700]/10 text-[#F5B700] shadow-[inset_0_1px_0_rgba(255,240,185,0.35)] border border-[#F5B700]/30'
+                    ? 'bg-gradient-to-b from-[#7DD3FC]/26 to-[#7DD3FC]/10 text-[#7DD3FC] shadow-[inset_0_1px_0_rgba(255,240,185,0.35)] border border-[#7DD3FC]/30'
                     : 'text-zinc-300/85 hover:text-white border border-transparent'
                 }`}
               >
                 <div className="relative">
                   <Icon className="h-[19px] w-[19px]" />
                   {item.id === 'matches' && hasLiveMatch && (
-                    <span className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-[#EF4444]" />
+                    <span className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-[#67E8F9]" />
                   )}
                 </div>
                 <span className="text-[11px] font-semibold whitespace-nowrap">{item.shortLabel}</span>

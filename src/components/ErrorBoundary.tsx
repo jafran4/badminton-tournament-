@@ -34,12 +34,12 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       return (
         <div className="relative min-h-screen bg-transparent text-white flex items-center justify-center p-6">
           <div aria-hidden="true" className="liquid-backdrop">
-            <div className="liquid-orb liquid-orb-gold" />
-            <div className="liquid-orb liquid-orb-crimson" />
+            <div className="liquid-orb liquid-orb-ice" />
+            <div className="liquid-orb liquid-orb-aurora" />
           </div>
           <div className="glass-panel-strong max-w-md w-full rounded-3xl p-8 text-center">
-            <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-[#DC2626]/20 border border-[#EF4444]/40 flex items-center justify-center">
-              <AlertTriangle className="w-6 h-6 text-[#EF4444]" />
+            <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-rose-400/15 border border-rose-300/40 flex items-center justify-center">
+              <AlertTriangle className="w-6 h-6 text-rose-300" />
             </div>
             <h1 className="font-display text-3xl font-bold tracking-tight text-white">
               Something Interrupted Sync
@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="liquid-btn-gold mt-6 inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold cursor-pointer whitespace-nowrap min-h-[44px]"
+              className="liquid-btn-ice mt-6 inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold cursor-pointer whitespace-nowrap min-h-[44px]"
             >
               <RotateCcw className="w-4 h-4" />
               Reload App

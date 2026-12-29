@@ -19,7 +19,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
   return (
     <div className="space-y-8 pb-10 animate-fade-up">
       <div className="border-b border-white/[0.08] pb-5 sm:pb-6">
-        <div className="text-xs font-semibold text-[#F5B700]">7 Doubles Teams · 14 Players</div>
+        <div className="text-xs font-semibold text-[#7DD3FC]">7 Doubles Teams · 14 Players</div>
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
           Participating Teams
         </h1>
@@ -42,7 +42,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
               onClick={() => setSelected(entry)}
               className={`group relative overflow-hidden rounded-3xl p-5 sm:p-6 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[225px] ${
                 isChampion || isQualified
-                  ? 'glass-panel-gold hover:border-[#F5B700]/75'
+                  ? 'glass-panel-ice hover:border-[#7DD3FC]/75'
                   : 'glass-panel hover:border-white/30'
               }`}
             >
@@ -65,11 +65,11 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                     <span
                       className={
                         isChampion || isQualified
-                          ? 'text-[#F5B700] font-semibold'
+                          ? 'text-[#7DD3FC] font-semibold'
                           : entry.stage === 'Top 4 Pace'
-                          ? 'text-amber-300'
+                          ? 'text-sky-300'
                           : entry.eliminated
-                          ? 'text-[#EF4444]'
+                          ? 'text-rose-300'
                           : 'text-zinc-300'
                       }
                     >
@@ -106,23 +106,23 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                   <span
                     className={`font-semibold ${
                       entry.pointDiff > 0
-                        ? 'text-[#F5B700]'
+                        ? 'text-[#7DD3FC]'
                         : entry.pointDiff < 0
-                        ? 'text-[#EF4444]'
+                        ? 'text-rose-300'
                         : 'text-zinc-300'
                     }`}
                   >
                     {pdLabel}
                   </span>
                   <span className="mx-2 text-zinc-600">·</span>
-                  <span className="text-[#F5B700] font-bold">{entry.points} PTS</span>
+                  <span className="text-[#7DD3FC] font-bold">{entry.points} PTS</span>
                 </div>
                 {isChampion ? (
-                  <Trophy className="h-4 w-4 text-[#F5B700]" />
+                  <Trophy className="h-4 w-4 text-[#7DD3FC]" />
                 ) : entry.qualified ? (
-                  <Award className="h-4 w-4 text-[#F5B700]/85" />
+                  <Award className="h-4 w-4 text-[#7DD3FC]/85" />
                 ) : (
-                  <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:text-[#F5B700] transition-colors" />
+                  <ChevronRight className="h-4 w-4 text-zinc-500 group-hover:text-[#7DD3FC] transition-colors" />
                 )}
               </div>
             </button>
@@ -177,9 +177,9 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                 <div
                   className={`font-mono-num text-xl font-bold ${
                     selected.pointDiff > 0
-                      ? 'text-[#F5B700]'
+                      ? 'text-[#7DD3FC]'
                       : selected.pointDiff < 0
-                      ? 'text-[#EF4444]'
+                      ? 'text-rose-300'
                       : 'text-white'
                   }`}
                 >
@@ -187,9 +187,9 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                 </div>
                 <div className="text-[11px] text-zinc-400">PD</div>
               </div>
-              <div className="glass-panel-gold rounded-2xl py-3">
-                <div className="font-mono-num text-xl font-bold text-[#F5B700]">{selected.points}</div>
-                <div className="text-[11px] text-amber-100/80">PTS</div>
+              <div className="glass-panel-ice rounded-2xl py-3">
+                <div className="font-mono-num text-xl font-bold text-[#7DD3FC]">{selected.points}</div>
+                <div className="text-[11px] text-sky-100/85">PTS</div>
               </div>
             </div>
 
@@ -213,7 +213,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                         setSelected(null);
                         onInspectMatch(m);
                       }}
-                      className="glass-inset w-full rounded-2xl hover:border-[#F5B700]/45 px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors min-h-[54px]"
+                      className="glass-inset w-full rounded-2xl hover:border-[#7DD3FC]/45 px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors min-h-[54px]"
                     >
                       <div className="min-w-0">
                         <div className="text-xs text-zinc-400">
@@ -225,7 +225,7 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
                       </div>
                       <span
                         className={`font-mono-num text-xs font-semibold shrink-0 ${
-                          won ? 'text-[#F5B700]' : m.status === 'completed' ? 'text-[#EF4444]' : 'text-zinc-400'
+                          won ? 'text-[#7DD3FC]' : m.status === 'completed' ? 'text-rose-300' : 'text-zinc-400'
                         }`}
                       >
                         {m.status === 'completed'

@@ -59,7 +59,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
     <div className="space-y-6 pb-10 animate-fade-up">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/[0.08] pb-6">
         <div>
-          <div className="text-xs font-semibold text-[#F5B700]">
+          <div className="text-xs font-semibold text-[#7DD3FC]">
             21 Round Robin + 3 Knockout Fixtures
           </div>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
@@ -87,7 +87,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
               }}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] ${
                 filter === tab.id
-                  ? 'liquid-btn-gold'
+                  ? 'liquid-btn-ice'
                   : 'text-zinc-200/80 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
@@ -105,7 +105,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
           className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-white/[0.02] transition-colors cursor-pointer min-h-[48px]"
         >
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-left min-w-0">
-            <ListOrdered className="h-4 w-4 text-[#F5B700] shrink-0" />
+            <ListOrdered className="h-4 w-4 text-[#7DD3FC] shrink-0" />
             <span className="text-xs font-bold text-white">
               Live Point Table
             </span>
@@ -114,7 +114,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
             </span>
           </div>
           {showLiveTable ? (
-            <ChevronUp className="h-4 w-4 text-[#F5B700] shrink-0" />
+            <ChevronUp className="h-4 w-4 text-[#7DD3FC] shrink-0" />
           ) : (
             <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
           )}
@@ -130,20 +130,20 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                   <th className="py-2 px-1.5 text-center hidden sm:table-cell">P</th>
                   <th className="py-2 px-1.5 text-center">W-L</th>
                   <th className="py-2 px-1.5 text-center">PD</th>
-                  <th className="py-2 pl-1.5 pr-4 sm:pr-5 text-center text-[#F5B700]">PTS</th>
+                  <th className="py-2 pl-1.5 pr-4 sm:pr-5 text-center text-[#7DD3FC]">PTS</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04] text-xs">
                 {standings.map((row, idx) => (
                   <tr
                     key={row.team.id}
-                    className={`${idx === 3 ? 'border-b border-b-[#F5B700]/50' : ''} ${
-                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#F5B700]/[0.04]' : ''
+                    className={`${idx === 3 ? 'border-b border-b-[#7DD3FC]/50' : ''} ${
+                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#7DD3FC]/[0.04]' : ''
                     }`}
                   >
                     <td
                       className={`py-2.5 pl-4 sm:pl-5 pr-1.5 font-mono-num font-bold ${
-                        row.rank <= 4 ? 'text-[#F5B700]' : 'text-zinc-500'
+                        row.rank <= 4 ? 'text-[#7DD3FC]' : 'text-zinc-500'
                       }`}
                     >
                       {row.rank}
@@ -160,9 +160,9 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                     <td
                       className={`py-2.5 px-1.5 text-center font-mono-num font-semibold ${
                         row.pointDiff > 0
-                          ? 'text-[#F5B700]'
+                          ? 'text-[#7DD3FC]'
                           : row.pointDiff < 0
-                          ? 'text-[#EF4444]'
+                          ? 'text-rose-300'
                           : 'text-zinc-400'
                       }`}
                     >
@@ -187,7 +187,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
             onClick={() => setLeagueRoundFilter(0)}
             className={`rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer min-h-[38px] ${
               leagueRoundFilter === 0
-                ? 'bg-white text-[#0B0708] font-semibold'
+                ? 'bg-white text-[#050A12] font-semibold'
                 : 'border border-white/10 text-zinc-400 hover:text-white'
             }`}
           >
@@ -200,7 +200,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
               onClick={() => setLeagueRoundFilter(r)}
               className={`rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap cursor-pointer min-h-[38px] ${
                 leagueRoundFilter === r
-                  ? 'bg-white text-[#0B0708] font-semibold'
+                  ? 'bg-white text-[#050A12] font-semibold'
                   : 'border border-white/10 text-zinc-400 hover:text-white'
               }`}
             >
@@ -241,15 +241,15 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                 key={m.id}
                 className={`rounded-3xl overflow-hidden transition-all flex flex-col ${
                   m.status === 'live'
-                    ? 'glass-panel-crimson'
+                    ? 'glass-panel-aurora'
                     : m.round === 'final'
-                    ? 'glass-panel-gold'
+                    ? 'glass-panel-ice'
                     : 'glass-panel'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-white/[0.06] bg-white/[0.02]">
                   <div className="flex items-center gap-2 text-xs text-zinc-400">
-                    <span className="font-mono-num font-semibold text-[#F5B700]">Match {m.matchNumber}</span>
+                    <span className="font-mono-num font-semibold text-[#7DD3FC]">Match {m.matchNumber}</span>
                     <span aria-hidden="true">·</span>
                     <span className="text-zinc-200 font-medium">{m.roundLabel}</span>
                   </div>
@@ -258,9 +258,9 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                       locked
                         ? 'text-zinc-500'
                         : m.status === 'live'
-                        ? 'text-[#EF4444]'
+                        ? 'text-[#67E8F9]'
                         : m.status === 'completed'
-                        ? 'text-[#F5B700]'
+                        ? 'text-[#7DD3FC]'
                         : 'text-zinc-400'
                     }`}
                   >
@@ -279,7 +279,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                   <div className="space-y-2.5">
                     <div
                       className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 ${
-                        aWon ? 'bg-[#F5B700]/[0.1]' : 'bg-white/[0.025]'
+                        aWon ? 'bg-[#7DD3FC]/[0.1]' : 'bg-white/[0.025]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -297,12 +297,12 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                           >
                             {formatTeamDisplay(teamA, m.teamALabel)}
                           </span>
-                          {aWon && <Trophy className="h-3.5 w-3.5 text-[#F5B700] shrink-0" />}
+                          {aWon && <Trophy className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />}
                         </div>
                       </div>
                       <span
                         className={`font-mono-num text-xl font-bold w-7 text-right shrink-0 ${
-                          aWon ? 'text-[#F5B700]' : m.status === 'upcoming' ? 'text-zinc-600' : 'text-white'
+                          aWon ? 'text-[#7DD3FC]' : m.status === 'upcoming' ? 'text-zinc-600' : 'text-white'
                         }`}
                       >
                         {m.status === 'upcoming' ? '–' : m.scoreA}
@@ -311,7 +311,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
 
                     <div
                       className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 ${
-                        bWon ? 'bg-[#F5B700]/[0.1]' : 'bg-white/[0.025]'
+                        bWon ? 'bg-[#7DD3FC]/[0.1]' : 'bg-white/[0.025]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -329,12 +329,12 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                           >
                             {formatTeamDisplay(teamB, m.teamBLabel)}
                           </span>
-                          {bWon && <Trophy className="h-3.5 w-3.5 text-[#F5B700] shrink-0" />}
+                          {bWon && <Trophy className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />}
                         </div>
                       </div>
                       <span
                         className={`font-mono-num text-xl font-bold w-7 text-right shrink-0 ${
-                          bWon ? 'text-[#F5B700]' : m.status === 'upcoming' ? 'text-zinc-600' : 'text-white'
+                          bWon ? 'text-[#7DD3FC]' : m.status === 'upcoming' ? 'text-zinc-600' : 'text-white'
                         }`}
                       >
                         {m.status === 'upcoming' ? '–' : m.scoreB}
@@ -358,7 +358,7 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onInspectMatch(m)}
-                      className="liquid-btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap min-h-[42px]"
+                      className="liquid-btn-ice w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap min-h-[42px]"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       {locked ? 'Schedule' : m.status === 'completed' ? 'Edit Score' : 'Enter Score'}

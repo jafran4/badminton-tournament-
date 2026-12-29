@@ -123,7 +123,7 @@ function serializeTeam(t: Team) {
     player1: t.player1.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     player2: t.player2.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     tagline: t.tagline.trim().slice(0, SCHEMA_LIMITS.tagline.max),
-    accentColor: PATTERNS.hexColor.test(t.accentColor) ? t.accentColor : '#F5B700',
+    accentColor: PATTERNS.hexColor.test(t.accentColor) ? t.accentColor : '#7DD3FC',
     seedLabel: t.seedLabel,
     hasBye: t.hasBye,
     updatedAt: serverTimestamp(),
@@ -261,7 +261,7 @@ export async function saveTeamDetails(
     player1: team.player1.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     player2: team.player2.trim().slice(0, SCHEMA_LIMITS.playerName.max),
     tagline: team.tagline.trim().slice(0, SCHEMA_LIMITS.tagline.max),
-    accentColor: PATTERNS.hexColor.test(team.accentColor) ? team.accentColor : '#F5B700',
+    accentColor: PATTERNS.hexColor.test(team.accentColor) ? team.accentColor : '#7DD3FC',
   };
 
   try {

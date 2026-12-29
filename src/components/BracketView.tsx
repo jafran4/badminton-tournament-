@@ -32,9 +32,9 @@ const KnockoutCard: React.FC<{
       onClick={onClick}
       className={`w-full text-left rounded-2xl transition-all duration-150 cursor-pointer overflow-hidden ${
         match.status === 'live'
-          ? 'glass-panel-crimson'
+          ? 'glass-panel-aurora'
           : isFinal
-          ? 'glass-panel-gold hover:border-[#F5B700]'
+          ? 'glass-panel-ice hover:border-[#7DD3FC]'
           : 'glass-panel hover:border-white/30'
       }`}
     >
@@ -47,9 +47,9 @@ const KnockoutCard: React.FC<{
             locked
               ? 'inline-flex items-center gap-1 text-zinc-500'
               : match.status === 'live'
-              ? 'font-bold text-[#EF4444]'
+              ? 'font-bold text-[#67E8F9]'
               : match.status === 'completed'
-              ? 'font-semibold text-[#F5B700]'
+              ? 'font-semibold text-[#7DD3FC]'
               : 'text-zinc-400'
           }
         >
@@ -68,7 +68,7 @@ const KnockoutCard: React.FC<{
       </div>
 
       <div className="divide-y divide-white/[0.06]">
-        <div className={`flex items-center justify-between gap-3 px-4 py-3.5 ${aWon ? 'bg-[#F5B700]/[0.1]' : ''}`}>
+        <div className={`flex items-center justify-between gap-3 px-4 py-3.5 ${aWon ? 'bg-[#7DD3FC]/[0.1]' : ''}`}>
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="font-mono-num text-[11px] font-bold w-6 text-center shrink-0"
@@ -84,12 +84,12 @@ const KnockoutCard: React.FC<{
               {formatTeamDisplay(teamA, match.teamALabel)}
             </span>
           </div>
-          <span className={`font-mono-num text-sm font-bold shrink-0 ${aWon ? 'text-[#F5B700]' : 'text-zinc-400'}`}>
+          <span className={`font-mono-num text-sm font-bold shrink-0 ${aWon ? 'text-[#7DD3FC]' : 'text-zinc-400'}`}>
             {match.status === 'upcoming' ? '–' : match.scoreA}
           </span>
         </div>
 
-        <div className={`flex items-center justify-between gap-3 px-4 py-3.5 ${bWon ? 'bg-[#F5B700]/[0.1]' : ''}`}>
+        <div className={`flex items-center justify-between gap-3 px-4 py-3.5 ${bWon ? 'bg-[#7DD3FC]/[0.1]' : ''}`}>
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="font-mono-num text-[11px] font-bold w-6 text-center shrink-0"
@@ -105,7 +105,7 @@ const KnockoutCard: React.FC<{
               {formatTeamDisplay(teamB, match.teamBLabel)}
             </span>
           </div>
-          <span className={`font-mono-num text-sm font-bold shrink-0 ${bWon ? 'text-[#F5B700]' : 'text-zinc-400'}`}>
+          <span className={`font-mono-num text-sm font-bold shrink-0 ${bWon ? 'text-[#7DD3FC]' : 'text-zinc-400'}`}>
             {match.status === 'upcoming' ? '–' : match.scoreB}
           </span>
         </div>
@@ -132,7 +132,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
     <div className="space-y-8 pb-10 animate-fade-up">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
-          <div className="text-xs font-semibold text-[#F5B700]">
+          <div className="text-xs font-semibold text-[#7DD3FC]">
             Top 4 Knockout Stage
           </div>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
@@ -144,7 +144,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
         </div>
         <div className="font-mono-num text-xs text-zinc-300 whitespace-nowrap shrink-0">
           {leagueDone ? (
-            <span className="text-[#F5B700] font-semibold">Knockout Stage Unlocked</span>
+            <span className="text-[#7DD3FC] font-semibold">Knockout Stage Unlocked</span>
           ) : (
             <span>League Progress: {leagueCompletedCount}/{TOTAL_LEAGUE_MATCHES}</span>
           )}
@@ -159,7 +159,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
             <div />
             <div>Grand Final</div>
             <div />
-            <div className="text-center text-[#F5B700] font-semibold">Champion</div>
+            <div className="text-center text-[#7DD3FC] font-semibold">Champion</div>
           </div>
 
           <div className="grid grid-cols-[1fr_56px_1fr_56px_240px] items-center">
@@ -187,12 +187,12 @@ export const BracketView: React.FC<BracketViewProps> = ({
             <svg viewBox="0 0 56 320" className="w-14 h-[320px] shrink-0" fill="none" aria-hidden="true">
               <path
                 d="M0 64 H28 V160 H56"
-                stroke={sf1Done ? '#F5B700' : 'rgba(255,255,255,0.18)'}
+                stroke={sf1Done ? '#7DD3FC' : 'rgba(255,255,255,0.18)'}
                 strokeWidth={sf1Done ? '2' : '1.5'}
               />
               <path
                 d="M0 256 H28 V160 H56"
-                stroke={sf2Done ? '#F5B700' : 'rgba(255,255,255,0.18)'}
+                stroke={sf2Done ? '#7DD3FC' : 'rgba(255,255,255,0.18)'}
                 strokeWidth={sf2Done ? '2' : '1.5'}
               />
             </svg>
@@ -214,7 +214,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
             <svg viewBox="0 0 56 60" className="w-14 h-15 shrink-0" fill="none" aria-hidden="true">
               <path
                 d="M0 30 H56"
-                stroke={championTeam ? '#F5B700' : 'rgba(255,255,255,0.18)'}
+                stroke={championTeam ? '#7DD3FC' : 'rgba(255,255,255,0.18)'}
                 strokeWidth={championTeam ? '2.5' : '1.5'}
               />
             </svg>
@@ -225,18 +225,18 @@ export const BracketView: React.FC<BracketViewProps> = ({
               onClick={onSelectChampionView}
               className={`rounded-3xl p-6 text-center transition-all cursor-pointer ${
                 championTeam
-                  ? 'glass-panel-gold hover:border-[#FFD54F]'
-                  : 'glass-panel hover:border-[#F5B700]/45'
+                  ? 'glass-panel-ice hover:border-[#BAE6FD]'
+                  : 'glass-panel hover:border-[#7DD3FC]/45'
               }`}
             >
               <div
                 className={`mx-auto flex h-12 w-12 items-center justify-center rounded-xl mb-3 ${
-                  championTeam ? 'bg-[#F5B700] text-[#0B0708]' : 'bg-[#DC2626]/20 text-[#F5B700]'
+                  championTeam ? 'bg-[#7DD3FC] text-[#050A12]' : 'bg-sky-300/20 text-sky-200'
                 }`}
               >
                 <Trophy className="h-6 w-6" />
               </div>
-              <div className="text-[11px] font-mono-num font-semibold text-[#F5B700]">
+              <div className="text-[11px] font-mono-num font-semibold text-[#7DD3FC]">
                 {championTeam ? 'SEASON 3 CHAMPION' : 'AWAITING FINAL'}
               </div>
               <div className="mt-1.5 font-display text-2xl font-bold text-white leading-tight">
@@ -268,13 +268,13 @@ export const BracketView: React.FC<BracketViewProps> = ({
         <button
           type="button"
           onClick={onSelectChampionView}
-          className="glass-panel-gold w-full rounded-3xl p-5 flex items-center gap-3 text-left cursor-pointer"
+          className="glass-panel-ice w-full rounded-3xl p-5 flex items-center gap-3 text-left cursor-pointer"
         >
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5B700] text-[#0B0708] shrink-0">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#7DD3FC] text-[#050A12] shrink-0">
             <Trophy className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs text-[#F5B700] font-semibold">
+            <div className="text-xs text-[#7DD3FC] font-semibold">
               {championTeam ? 'Season 3 Champion' : 'Trophy Podium'}
             </div>
             <div className="font-display text-2xl font-bold text-white">
@@ -294,7 +294,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
             {standings.slice(0, 4).map((row) => (
               <div key={row.team.id} className="py-3 flex items-center justify-between gap-3 text-sm">
                 <div className="flex items-center gap-3">
-                  <span className="font-mono-num text-xs font-bold text-[#F5B700] w-5">
+                  <span className="font-mono-num text-xs font-bold text-[#7DD3FC] w-5">
                     #{row.rank}
                   </span>
                   <span className="font-medium text-white">

@@ -16,7 +16,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.08] pb-5 sm:pb-6">
         <div>
-          <div className="text-xs font-semibold text-[#F5B700]">
+          <div className="text-xs font-semibold text-[#7DD3FC]">
             Round Robin League · Win = 2 PTS · Loss = 0 PTS
           </div>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
@@ -27,7 +27,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
           </p>
         </div>
         <div className="text-left md:text-right shrink-0">
-          <div className="font-mono-num text-sm font-bold text-[#F5B700] whitespace-nowrap">
+          <div className="font-mono-num text-sm font-bold text-[#7DD3FC] whitespace-nowrap">
             {leagueCompletedCount} / {TOTAL_LEAGUE_MATCHES} League Matches Done
           </div>
           <div className="text-[11px] text-zinc-400 mt-0.5">
@@ -46,7 +46,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
               <div
                 className={`rounded-3xl p-4 ${
                   row.stage === 'Champion' || (isTop4 && leagueCompletedCount > 0)
-                    ? 'glass-panel-gold'
+                    ? 'glass-panel-ice'
                     : 'glass-panel'
                 }`}
               >
@@ -54,7 +54,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`font-display text-2xl font-extrabold w-6 text-center shrink-0 ${
-                        isTop4 ? 'text-[#F5B700]' : 'text-zinc-500'
+                        isTop4 ? 'text-[#7DD3FC]' : 'text-zinc-500'
                       }`}
                     >
                       {row.rank}
@@ -63,7 +63,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                       <div className="text-sm font-bold text-white flex items-center gap-1.5 truncate">
                         <span className="truncate">{row.team.player1} + {row.team.player2}</span>
                         {row.stage === 'Champion' && (
-                          <Trophy className="h-3.5 w-3.5 text-[#F5B700] shrink-0" />
+                          <Trophy className="h-3.5 w-3.5 text-[#7DD3FC] shrink-0" />
                         )}
                       </div>
                       <div className="text-[11px] text-zinc-400 mt-0.5">
@@ -71,9 +71,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                         <span
                           className={
                             row.stage === 'Champion' || row.stage === 'Qualified (SF)'
-                              ? 'text-[#F5B700] font-semibold'
+                              ? 'text-[#7DD3FC] font-semibold'
                               : row.eliminated
-                              ? 'text-[#EF4444]'
+                              ? 'text-rose-300'
                               : 'text-zinc-300'
                           }
                         >
@@ -83,7 +83,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-mono-num text-xl font-bold text-[#F5B700] leading-none">
+                    <div className="font-mono-num text-xl font-bold text-[#7DD3FC] leading-none">
                       {row.points}
                     </div>
                     <div className="text-[10px] text-zinc-400 mt-0.5">PTS</div>
@@ -107,9 +107,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                     <div
                       className={`font-bold ${
                         row.pointDiff > 0
-                          ? 'text-[#F5B700]'
+                          ? 'text-[#7DD3FC]'
                           : row.pointDiff < 0
-                          ? 'text-[#EF4444]'
+                          ? 'text-rose-300'
                           : 'text-zinc-400'
                       }`}
                     >
@@ -121,11 +121,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
 
                 {(row.h2hNote || (row.form && row.form.length > 0)) && (
                   <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-[#F5B700] truncate">{row.h2hNote || ''}</span>
+                    <span className="text-[#7DD3FC] truncate">{row.h2hNote || ''}</span>
                     {row.form && row.form.length > 0 && (
                       <div className="inline-flex items-center gap-1 font-mono-num font-bold shrink-0">
                         {row.form.slice(-5).map((res, rIdx) => (
-                          <span key={rIdx} className={res === 'W' ? 'text-[#F5B700]' : 'text-[#EF4444]'}>
+                          <span key={rIdx} className={res === 'W' ? 'text-[#7DD3FC]' : 'text-rose-300'}>
                             {res}
                           </span>
                         ))}
@@ -137,11 +137,11 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
 
               {isCutoffRow && (
                 <div className="flex items-center gap-2 py-1.5 px-2">
-                  <div className="h-[1px] flex-1 bg-gradient-to-r from-[#DC2626]/60 to-[#F5B700]/60" />
-                  <span className="text-[10px] font-semibold text-[#F5B700] whitespace-nowrap">
+                  <div className="h-[1px] flex-1 bg-gradient-to-r from-[#38BDF8]/60 to-[#7DD3FC]/60" />
+                  <span className="text-[10px] font-semibold text-[#7DD3FC] whitespace-nowrap">
                     Top 4 Semi Final Cutoff
                   </span>
-                  <div className="h-[1px] flex-1 bg-gradient-to-l from-[#DC2626]/60 to-[#F5B700]/60" />
+                  <div className="h-[1px] flex-1 bg-gradient-to-l from-[#38BDF8]/60 to-[#7DD3FC]/60" />
                 </div>
               )}
             </div>
@@ -164,7 +164,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                 <th className="py-3.5 px-2 text-center">PA</th>
                 <th className="py-3.5 px-2 text-center">PD</th>
                 <th className="py-3.5 px-2 text-center">Form</th>
-                <th className="py-3.5 px-3 text-center text-[#F5B700]">PTS</th>
+                <th className="py-3.5 px-3 text-center text-[#7DD3FC]">PTS</th>
                 <th className="py-3.5 pl-3 pr-5 text-right">Status</th>
               </tr>
             </thead>
@@ -176,19 +176,19 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                   <tr
                     key={row.team.id}
                     className={`transition-colors ${
-                      isCutoffRow ? 'border-b-2 border-b-[#F5B700]/55' : ''
+                      isCutoffRow ? 'border-b-2 border-b-[#7DD3FC]/55' : ''
                     } ${
                       row.stage === 'Champion'
-                        ? 'bg-[#F5B700]/[0.1]'
+                        ? 'bg-[#7DD3FC]/[0.1]'
                         : isTop4 && leagueCompletedCount > 0
-                        ? 'bg-[#F5B700]/[0.04] hover:bg-[#F5B700]/[0.08]'
+                        ? 'bg-[#7DD3FC]/[0.04] hover:bg-[#7DD3FC]/[0.08]'
                         : 'hover:bg-white/[0.02]'
                     }`}
                   >
                     <td className="py-4 pl-5 pr-2">
                       <span
                         className={`font-mono-num text-sm font-bold ${
-                          isTop4 ? 'text-[#F5B700]' : 'text-zinc-500'
+                          isTop4 ? 'text-[#7DD3FC]' : 'text-zinc-500'
                         }`}
                       >
                         {row.rank}
@@ -206,13 +206,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                           <div className="font-semibold text-white flex items-center gap-2">
                             <span>{row.team.player1} + {row.team.player2}</span>
                             {row.stage === 'Champion' && (
-                              <Trophy className="h-3.5 w-3.5 text-[#F5B700]" />
+                              <Trophy className="h-3.5 w-3.5 text-[#7DD3FC]" />
                             )}
                           </div>
                           <div className="text-xs text-zinc-400">
                             {row.team.name}
                             {row.h2hNote && (
-                              <span className="text-[#F5B700]"> · {row.h2hNote}</span>
+                              <span className="text-[#7DD3FC]"> · {row.h2hNote}</span>
                             )}
                           </div>
                         </div>
@@ -236,9 +236,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                     <td
                       className={`py-4 px-2 text-center font-mono-num font-semibold ${
                         row.pointDiff > 0
-                          ? 'text-[#F5B700]'
+                          ? 'text-[#7DD3FC]'
                           : row.pointDiff < 0
-                          ? 'text-[#EF4444]'
+                          ? 'text-rose-300'
                           : 'text-zinc-400'
                       }`}
                     >
@@ -250,7 +250,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                           {row.form.slice(-5).map((res, rIdx) => (
                             <span
                               key={rIdx}
-                              className={res === 'W' ? 'text-[#F5B700]' : 'text-[#EF4444]'}
+                              className={res === 'W' ? 'text-[#7DD3FC]' : 'text-rose-300'}
                             >
                               {res}
                             </span>
@@ -267,15 +267,15 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
                       <span
                         className={
                           row.stage === 'Champion' || row.stage === 'Qualified (SF)'
-                            ? 'font-semibold text-[#F5B700]'
+                            ? 'font-semibold text-[#7DD3FC]'
                             : row.stage === 'Runner-Up'
                             ? 'font-semibold text-white'
                             : row.stage === 'Eliminated'
-                            ? 'text-[#EF4444]'
+                            ? 'text-rose-300'
                             : row.stage === 'Semi-Finalist'
                             ? 'text-zinc-400'
                             : isTop4 && leagueCompletedCount > 0
-                            ? 'text-[#F5B700]/90'
+                            ? 'text-[#7DD3FC]/90'
                             : 'text-zinc-400'
                         }
                       >
@@ -300,7 +300,7 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
             <button
               type="button"
               onClick={() => onSelectView('bracket')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B700] hover:text-[#FFD54F] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] hover:text-[#BAE6FD] cursor-pointer whitespace-nowrap"
             >
               Open Bracket
               <ArrowRight className="h-3.5 w-3.5" />
@@ -308,13 +308,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="glass-inset rounded-2xl p-4">
-              <div className="text-xs font-mono-num text-[#F5B700]">Semi Final 1 · Rank 1 vs Rank 4</div>
+              <div className="text-xs font-mono-num text-[#7DD3FC]">Semi Final 1 · Rank 1 vs Rank 4</div>
               <div className="mt-2.5 text-sm font-semibold text-white">
                 {leagueCompletedCount > 0
                   ? `${standings[0].team.player1} + ${standings[0].team.player2}`
                   : 'Rank 1 (TBD)'}
               </div>
-              <div className="text-xs text-[#EF4444] font-semibold my-1">vs</div>
+              <div className="text-xs text-sky-200/70 font-semibold my-1">vs</div>
               <div className="text-sm font-semibold text-zinc-200">
                 {leagueCompletedCount > 0
                   ? `${standings[3].team.player1} + ${standings[3].team.player2}`
@@ -322,13 +322,13 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
               </div>
             </div>
             <div className="glass-inset rounded-2xl p-4">
-              <div className="text-xs font-mono-num text-[#F5B700]">Semi Final 2 · Rank 2 vs Rank 3</div>
+              <div className="text-xs font-mono-num text-[#7DD3FC]">Semi Final 2 · Rank 2 vs Rank 3</div>
               <div className="mt-2.5 text-sm font-semibold text-white">
                 {leagueCompletedCount > 0
                   ? `${standings[1].team.player1} + ${standings[1].team.player2}`
                   : 'Rank 2 (TBD)'}
               </div>
-              <div className="text-xs text-[#EF4444] font-semibold my-1">vs</div>
+              <div className="text-xs text-sky-200/70 font-semibold my-1">vs</div>
               <div className="text-sm font-semibold text-zinc-200">
                 {leagueCompletedCount > 0
                   ? `${standings[2].team.player1} + ${standings[2].team.player2}`
@@ -353,9 +353,9 @@ export const StandingsView: React.FC<StandingsViewProps> = ({ onSelectView }) =>
           <button
             type="button"
             onClick={() => onSelectView('matches')}
-            className="liquid-btn-red w-full inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-semibold cursor-pointer min-h-[44px]"
+            className="liquid-btn-frost w-full inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-semibold cursor-pointer min-h-[44px]"
           >
-            <GitBranch className="h-3.5 w-3.5 text-[#F5B700]" />
+            <GitBranch className="h-3.5 w-3.5 text-[#7DD3FC]" />
             View All 21 League Fixtures
           </button>
         </div>
