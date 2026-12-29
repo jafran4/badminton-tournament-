@@ -41,6 +41,14 @@ export interface MatchUpdateInput {
   notes: string;
 }
 
+export interface AdminPasscodeStatus {
+  loaded: boolean;
+  envConfigured: boolean;
+  claimed: boolean;
+  authenticated: boolean;
+  adminId: string | null;
+}
+
 interface TournamentContextValue {
   tournament: TournamentInfo;
   teams: Team[];
@@ -53,12 +61,17 @@ interface TournamentContextValue {
   authReady: boolean;
   user: User | null;
   isAdmin: boolean;
+  adminPasscodeStatus: AdminPasscodeStatus;
+  isPasscodeUnlocked: boolean;
   busy: boolean;
   toast: ToastNotice | null;
   dismissToast: () => void;
   notify: (message: string, tone?: ToastNotice['tone']) => void;
   signInAdmin: () => Promise<void>;
   signOutAdmin: () => Promise<void>;
+  setupAdminCredentials: (adminId: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginAdminCredentials: (adminId: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  logoutAdminCredentials: () => Promise<void>;
   saveMatch: (
     matchId: string,
     input: MatchUpdateInput,
@@ -80,6 +93,14 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAllowlistAdmin, setIsAllowlistAdmin] = useState(false);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminPasscodeStatus, setAdminPasscodeStatus] = useState<AdminPasscodeStatus>({
+    loaded: false,
+    envConfigured: false,
+    claimed: false,
+    authenticated: false,
+    adminId: null,
+  });
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastNotice | null>(null);
 
@@ -116,6 +137,37 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setAuthReady(true);
     });
     return unsub;
+  }, []);
+
+  // Load server Admin ID/password setup status (never stores tokens in localStorage)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/status');
+        if (!res.ok) throw new Error('Status check failed');
+        const data = (await res.json()) as {
+          envConfigured: boolean;
+          claimed: boolean;
+          authenticated: boolean;
+          adminId: string | null;
+        };
+        if (!active) return;
+        setAdminPasscodeStatus({
+          loaded: true,
+          envConfigured: Boolean(data.envConfigured),
+          claimed: Boolean(data.claimed),
+          authenticated: Boolean(data.authenticated),
+          adminId: data.adminId,
+        });
+      } catch {
+        if (!active) return;
+        setAdminPasscodeStatus((prev) => ({ ...prev, loaded: true }));
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Firestore startup connection test & live listeners
@@ -222,13 +274,111 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       setBusy(true);
       await signOut(auth);
-      notify('Signed out of admin session.', 'info');
+      notify('Signed out of Google account.', 'info');
     } catch {
       notify('Unable to sign out right now.', 'error');
     } finally {
       setBusy(false);
     }
   }, [notify]);
+
+  const setupAdminCredentials = useCallback(
+    async (adminId: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        setBusy(true);
+        const res = await fetch('/api/admin/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminId, password }),
+        });
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          adminId?: string;
+          token?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.token) {
+          return { ok: false, error: data.error || 'Could not set up admin credentials.' };
+        }
+        setAdminToken(data.token);
+        setAdminPasscodeStatus({
+          loaded: true,
+          envConfigured: false,
+          claimed: true,
+          authenticated: true,
+          adminId: data.adminId || adminId.trim(),
+        });
+        notify('Admin credentials saved and signed in.', 'success');
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [notify]
+  );
+
+  const loginAdminCredentials = useCallback(
+    async (adminId: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        setBusy(true);
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ adminId, password }),
+        });
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          adminId?: string;
+          token?: string;
+          error?: string;
+        };
+        if (!res.ok || !data.token) {
+          return { ok: false, error: data.error || 'Invalid Admin ID or password.' };
+        }
+        setAdminToken(data.token);
+        setAdminPasscodeStatus((prev) => ({
+          ...prev,
+          loaded: true,
+          authenticated: true,
+          adminId: data.adminId || adminId.trim(),
+        }));
+        notify('Admin console unlocked.', 'success');
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      } finally {
+        setBusy(false);
+      }
+    },
+    [notify]
+  );
+
+  const logoutAdminCredentials = useCallback(async () => {
+    try {
+      setBusy(true);
+      if (adminToken) {
+        await fetch('/api/admin/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${adminToken}` },
+        });
+      }
+    } catch {
+      // Clear local in-memory token even if network call fails.
+    } finally {
+      setAdminToken(null);
+      setAdminPasscodeStatus((prev) => ({
+        ...prev,
+        authenticated: false,
+        adminId: null,
+      }));
+      setBusy(false);
+      notify('Signed out of Admin ID session.', 'info');
+    }
+  }, [adminToken, notify]);
+
+  const isPasscodeUnlocked = Boolean(adminToken && adminPasscodeStatus.authenticated);
 
   const saveMatch = useCallback(
     async (
@@ -384,12 +534,17 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     authReady,
     user,
     isAdmin,
+    adminPasscodeStatus,
+    isPasscodeUnlocked,
     busy,
     toast,
     dismissToast,
     notify,
     signInAdmin,
     signOutAdmin,
+    setupAdminCredentials,
+    loginAdminCredentials,
+    logoutAdminCredentials,
     saveMatch,
     saveTeam,
     saveSettings,

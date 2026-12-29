@@ -13,7 +13,7 @@ import { TournamentProvider, useTournament } from './context/TournamentContext';
 import type { AppView, Match } from './types/tournament';
 
 const AppShell: React.FC = () => {
-  const { tournament, matches, loading, isAdmin, toast, dismissToast } = useTournament();
+  const { tournament, matches, loading, isAdmin, isPasscodeUnlocked, toast, dismissToast } = useTournament();
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
 
@@ -37,7 +37,7 @@ const AppShell: React.FC = () => {
         activeView={activeView}
         onSelectView={handleSelectView}
         hasLiveMatch={hasLiveMatch}
-        isAdmin={isAdmin}
+        isAdmin={isAdmin || isPasscodeUnlocked}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-10">
