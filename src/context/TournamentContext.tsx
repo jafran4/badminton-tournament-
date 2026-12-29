@@ -163,7 +163,17 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   );
   const isSeeded = isRoundRobinSeeded;
 
-  const tournament = isRoundRobinSeeded && tournamentDoc ? tournamentDoc : DEFAULT_TOURNAMENT;
+  const rawTournament = isRoundRobinSeeded && tournamentDoc ? tournamentDoc : DEFAULT_TOURNAMENT;
+  const tournament = useMemo(() => {
+    if (rawTournament.name === 'FRIENDS BADMINTON CHAMPIONSHIP 2026') {
+      return {
+        ...rawTournament,
+        name: DEFAULT_TOURNAMENT.name,
+        season: rawTournament.season === '2026' ? DEFAULT_TOURNAMENT.season : rawTournament.season,
+      };
+    }
+    return rawTournament;
+  }, [rawTournament]);
   const teams = useMemo(
     () => (teamsDocs.length === 7 ? teamsDocs : DEFAULT_TEAMS),
     [teamsDocs]

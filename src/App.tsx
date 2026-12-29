@@ -33,7 +33,14 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#060807] text-white flex flex-col">
+    <div className="relative min-h-screen bg-transparent text-white flex flex-col">
+      {/* Ambient Liquid Glass Light Field */}
+      <div aria-hidden="true" className="liquid-backdrop">
+        <div className="liquid-orb liquid-orb-gold" />
+        <div className="liquid-orb liquid-orb-crimson" />
+        <div className="liquid-orb liquid-orb-pearl" />
+      </div>
+
       <Navbar
         activeView={activeView}
         onSelectView={handleSelectView}
@@ -41,13 +48,13 @@ const AppShell: React.FC = () => {
         isAdmin={isAdmin}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-24 md:pb-10">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-28 md:pb-12">
         {loading ? (
           <div className="space-y-6 animate-pulse">
-            <div className="h-[420px] rounded-2xl bg-white/[0.04] border border-white/[0.06]" />
+            <div className="glass-panel h-[420px] rounded-3xl" />
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[0, 1, 2, 3].map((idx) => (
-                <div key={idx} className="h-28 rounded-2xl bg-white/[0.04]" />
+                <div key={idx} className="glass-panel h-28 rounded-3xl" />
               ))}
             </div>
           </div>
@@ -84,23 +91,23 @@ const AppShell: React.FC = () => {
         )}
       </main>
 
-      <footer className="hidden md:block border-t border-white/[0.06] bg-[#060807]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 lg:px-8 py-6 text-xs text-zinc-500">
-          <span>{tournament.name}</span>
+      <footer className="hidden md:block border-t border-white/[0.12] bg-white/[0.03] backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 lg:px-8 py-6 text-xs text-zinc-400">
+          <span className="font-medium text-white">{tournament.name}</span>
           <div className="flex items-center gap-6">
-            <button type="button" onClick={() => handleSelectView('standings')} className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('standings')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
               Standings
             </button>
-            <button type="button" onClick={() => handleSelectView('matches')} className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('matches')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
               Live Matches
             </button>
-            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('bracket')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
               Bracket
             </button>
-            <button type="button" onClick={() => handleSelectView('teams')} className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('teams')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
               Teams
             </button>
-            <button type="button" onClick={() => handleSelectView('champion')} className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" onClick={() => handleSelectView('champion')} className="hover:text-[#F5B700] transition-colors cursor-pointer">
               Champion
             </button>
           </div>
@@ -116,19 +123,19 @@ const AppShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 max-w-sm"
+          className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm"
         >
           <div
-            className={`glass-panel-strong rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl border ${
+            className={`glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 border ${
               toast.tone === 'success'
-                ? 'border-[#00E676]/40 text-white'
+                ? 'border-[#F5B700]/55 text-white'
                 : toast.tone === 'error'
-                ? 'border-red-500/40 text-red-100'
-                : 'border-white/15 text-zinc-100'
+                ? 'border-[#EF4444]/60 text-red-100'
+                : 'border-white/20 text-zinc-100'
             }`}
           >
-            {toast.tone === 'success' && <CheckCircle2 className="h-4 w-4 text-[#00E676] shrink-0" />}
-            {toast.tone === 'error' && <XCircle className="h-4 w-4 text-red-400 shrink-0" />}
+            {toast.tone === 'success' && <CheckCircle2 className="h-4 w-4 text-[#F5B700] shrink-0" />}
+            {toast.tone === 'error' && <XCircle className="h-4 w-4 text-[#EF4444] shrink-0" />}
             {toast.tone === 'info' && <Info className="h-4 w-4 text-zinc-300 shrink-0" />}
             <span className="text-xs font-medium leading-snug">{toast.message}</span>
             <button

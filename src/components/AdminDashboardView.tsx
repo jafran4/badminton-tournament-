@@ -92,13 +92,13 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
-          <div className="text-xs font-medium text-[#00E676]">
+          <div className="text-xs font-semibold text-[#F5B700]">
             Open Tournament Desk
           </div>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
             Admin Dashboard
           </h1>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 text-sm text-zinc-300">
             Update match scores, statuses, schedules, team details, or reset tournament results directly. Changes sync live to Firestore.
           </p>
         </div>
@@ -106,16 +106,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* First-Time / Legacy Migration Firestore Initialization Prompt */}
       {(!isSeeded || needsMigrationToRR) && (
-        <div className="rounded-2xl border border-[#00E676]/40 bg-[#0d1812] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="glass-panel-gold rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Database className="h-5 w-5 text-[#00E676] shrink-0 mt-0.5" />
+            <Database className="h-5 w-5 text-[#F5B700] shrink-0 mt-0.5" />
             <div>
               <h2 className="text-sm font-semibold text-white">
                 {needsMigrationToRR
                   ? 'Upgrade Database to Round Robin + Knockout'
                   : 'Initialize Cloud Database'}
               </h2>
-              <p className="mt-1 text-xs text-zinc-300 leading-relaxed">
+              <p className="mt-1 text-xs text-zinc-200/85 leading-relaxed">
                 {needsMigrationToRR
                   ? `Your database currently holds the older knockout-only format. Sync now to write all 7 teams, ${TOTAL_LEAGUE_MATCHES} unique Round Robin league matches, and 3 knockout fixtures (${TOTAL_MATCHES} total) to Firestore.`
                   : `Click Initialize to save all 7 teams, ${TOTAL_LEAGUE_MATCHES} unique Round Robin league fixtures, and 3 knockout matches (${TOTAL_MATCHES} total) to Firestore so updates sync live across devices.`}
@@ -126,7 +126,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             type="button"
             disabled={busy}
             onClick={syncInitialData}
-            className="rounded-lg bg-[#00E676] hover:bg-[#00C853] px-4 py-2.5 text-xs font-semibold text-[#060807] transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50"
+            className="liquid-btn-gold w-full sm:w-auto rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 min-h-[42px] disabled:opacity-50"
           >
             {busy ? 'Syncing...' : needsMigrationToRR ? 'Sync 24 Matches Now' : 'Initialize Database'}
           </button>
@@ -134,7 +134,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       )}
 
       {/* Admin Sub-Navigation */}
-      <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-black/40 p-1 overflow-x-auto max-w-full">
+      <div className="glass-inset inline-flex items-center gap-1 rounded-2xl p-1 overflow-x-auto max-w-full">
         {(
           [
             { id: 'matches', label: 'Matches & Scores' },
@@ -146,10 +146,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer min-h-[38px] ${
+            className={`rounded-xl px-4 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer min-h-[40px] ${
               tab === item.id
-                ? 'bg-[#00E676] text-[#060807]'
-                : 'text-zinc-400 hover:text-white'
+                ? 'liquid-btn-gold'
+                : 'text-zinc-200/80 hover:text-white hover:bg-white/[0.06]'
             }`}
           >
             {item.label}
@@ -161,7 +161,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {tab === 'matches' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-black/40 p-1">
+            <div className="glass-inset inline-flex items-center gap-1 rounded-2xl p-1">
               {(
                 [
                   { id: 'all', label: `All (${matches.length})` },
@@ -187,7 +187,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <span
                 className={`inline-flex items-center gap-1.5 ${
-                  hasDuplicates ? 'text-red-300' : 'text-[#00E676]'
+                  hasDuplicates ? 'text-[#EF4444]' : 'text-[#F5B700]'
                 }`}
               >
                 {hasDuplicates ? (
@@ -202,12 +202,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   </>
                 )}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-zinc-400 font-mono-num">
+              <span className="inline-flex items-center gap-1.5 text-zinc-300 font-mono-num">
                 {leagueDone ? (
                   'Knockout unlocked'
                 ) : (
                   <>
-                    <Lock className="h-3.5 w-3.5 text-amber-400" />
+                    <Lock className="h-3.5 w-3.5 text-[#F5B700]" />
                     League {leagueCompletedCount}/{TOTAL_LEAGUE_MATCHES} · Knockout locked
                   </>
                 )}
@@ -215,7 +215,94 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="glass-panel rounded-2xl overflow-hidden">
+          {/* Mobile Card List (Zero Horizontal Scroll) */}
+          <div className="md:hidden space-y-2.5">
+            {filteredMatches.map((m) => {
+              const tA = getTeamById(teams, m.teamAId);
+              const tB = getTeamById(teams, m.teamBId);
+              const winner = getTeamById(teams, m.winnerTeamId);
+              const isKnockoutLocked = m.round !== 'league' && !leagueDone;
+              return (
+                <div
+                  key={m.id}
+                  className={`rounded-3xl p-4 space-y-3 ${
+                    m.status === 'live'
+                      ? 'glass-panel-crimson'
+                      : m.round === 'final'
+                      ? 'glass-panel-gold'
+                      : 'glass-panel'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono-num font-bold text-[#F5B700]">M{m.matchNumber}</span>
+                      <span className="text-zinc-400">{m.roundLabel}</span>
+                    </div>
+                    {isKnockoutLocked ? (
+                      <span className="inline-flex items-center gap-1 text-[#F5B700] font-semibold">
+                        <Lock className="h-3 w-3" /> Locked
+                      </span>
+                    ) : (
+                      <span
+                        className={
+                          m.status === 'live'
+                            ? 'font-bold text-[#EF4444]'
+                            : m.status === 'completed'
+                            ? 'font-semibold text-[#F5B700]'
+                            : 'text-zinc-400'
+                        }
+                      >
+                        {m.status === 'live' ? 'LIVE' : m.status === 'completed' ? 'Completed' : 'Upcoming'}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-semibold text-white">
+                      {formatTeamDisplay(tA, m.teamALabel)}
+                    </div>
+                    <div className="text-xs text-zinc-400 mt-0.5">
+                      vs {formatTeamDisplay(tB, m.teamBLabel)}
+                    </div>
+                    {winner && (
+                      <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#F5B700]">
+                        <Trophy className="h-3 w-3" />
+                        Winner: {winner.player1} + {winner.player2}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3">
+                    <div className="text-xs text-zinc-400 font-mono-num">
+                      {m.status === 'upcoming' ? '– : –' : `${m.scoreA} : ${m.scoreB}`} · {m.court}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onInspectMatch(m)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer whitespace-nowrap min-h-[40px] ${
+                        isKnockoutLocked
+                          ? 'glass-inset text-zinc-200'
+                          : 'liquid-btn-gold'
+                      }`}
+                    >
+                      {isKnockoutLocked ? (
+                        <>
+                          <Lock className="h-3.5 w-3.5" /> View
+                        </>
+                      ) : (
+                        <>
+                          <Edit3 className="h-3.5 w-3.5" /> Edit
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop / Tablet Full Table */}
+          <div className="hidden md:block glass-panel rounded-3xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[680px]">
                 <thead>
@@ -237,18 +324,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     return (
                       <tr key={m.id} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-4 pl-5 pr-3">
-                          <div className="font-mono-num text-xs text-[#00E676]">M{m.matchNumber}</div>
+                          <div className="font-mono-num text-xs font-bold text-[#F5B700]">M{m.matchNumber}</div>
                           <div className="text-xs text-zinc-400">{m.roundLabel}</div>
                         </td>
                         <td className="py-4 px-3">
                           <div className="font-medium text-white">
                             {formatTeamDisplay(tA, m.teamALabel)}
                           </div>
-                          <div className="text-xs text-zinc-500 mt-0.5">
+                          <div className="text-xs text-zinc-400 mt-0.5">
                             vs {formatTeamDisplay(tB, m.teamBLabel)}
                           </div>
                           {winner && (
-                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#00E676]">
+                            <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#F5B700]">
                               <Trophy className="h-3 w-3" />
                               Winner: {winner.player1} + {winner.player2}
                             </div>
@@ -262,7 +349,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         </td>
                         <td className="py-4 px-3 text-xs whitespace-nowrap">
                           {isKnockoutLocked ? (
-                            <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
+                            <span className="inline-flex items-center gap-1 text-[#F5B700] font-medium">
                               <Lock className="h-3 w-3" />
                               Locked
                             </span>
@@ -270,9 +357,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             <span
                               className={
                                 m.status === 'live'
-                                  ? 'font-semibold text-[#00E676]'
+                                  ? 'font-bold text-[#EF4444]'
                                   : m.status === 'completed'
-                                  ? 'font-medium text-white'
+                                  ? 'font-semibold text-[#F5B700]'
                                   : 'text-zinc-400'
                               }
                             >
@@ -291,10 +378,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onInspectMatch(m)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap min-h-[36px] ${
+                            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer whitespace-nowrap min-h-[36px] ${
                               isKnockoutLocked
-                                ? 'border border-white/15 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'
-                                : 'bg-[#00E676] hover:bg-[#00C853] text-[#060807]'
+                                ? 'glass-inset text-zinc-200 hover:bg-white/[0.12]'
+                                : 'liquid-btn-gold'
                             }`}
                           >
                             {isKnockoutLocked ? (
@@ -326,7 +413,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           {teams.map((team) => (
             <div
               key={team.id}
-              className="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4"
+              className="glass-panel rounded-3xl p-5 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -364,7 +451,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSaveSettingsSubmit}
-            className="lg:col-span-7 glass-panel rounded-2xl p-6 space-y-5"
+            className="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5"
           >
             <h2 className="font-display text-2xl font-bold text-white">
               Tournament Details
@@ -378,7 +465,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   maxLength={100}
                   value={settingsForm.name}
                   onChange={(e) => setSettingsForm((s) => ({ ...s, name: e.target.value }))}
-                  className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                  className="glass-input h-11 w-full rounded-xl px-3.5 text-sm text-white focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -389,7 +476,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     maxLength={100}
                     value={settingsForm.venue}
                     onChange={(e) => setSettingsForm((s) => ({ ...s, venue: e.target.value }))}
-                    className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                    className="glass-input h-11 w-full rounded-xl px-3.5 text-sm text-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -399,7 +486,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     maxLength={16}
                     value={settingsForm.season}
                     onChange={(e) => setSettingsForm((s) => ({ ...s, season: e.target.value }))}
-                    className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                    className="glass-input h-11 w-full rounded-xl px-3.5 text-sm text-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -410,7 +497,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   maxLength={80}
                   value={settingsForm.format}
                   onChange={(e) => setSettingsForm((s) => ({ ...s, format: e.target.value }))}
-                  className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3.5 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                  className="glass-input h-11 w-full rounded-xl px-3.5 text-sm text-white focus:outline-none"
                 />
               </div>
             </div>
@@ -418,14 +505,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-2.5 text-xs font-semibold text-[#060807] cursor-pointer min-h-[42px] disabled:opacity-50"
+              className="liquid-btn-gold w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold cursor-pointer min-h-[44px] disabled:opacity-50"
             >
               <Check className="h-4 w-4" />
               {busy ? 'Saving...' : 'Save Details'}
             </button>
           </form>
 
-          <div className="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+          <div className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between">
             <div>
               <h2 className="font-display text-2xl font-bold text-white">
                 Reset Tournament
@@ -462,7 +549,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Edit Team Modal */}
       {editingTeam && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-6"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
           onClick={() => setEditingTeam(null)}
           role="dialog"
           aria-modal="true"
@@ -470,7 +557,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <form
             onSubmit={handleSaveTeamSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel-strong w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-6 space-y-4"
+            className="glass-panel-strong w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
           >
             <h2 className="font-display text-2xl font-bold text-white">
               Edit {editingTeam.name}
@@ -483,7 +570,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 required
                 value={editingTeam.player1}
                 onChange={(e) => setEditingTeam({ ...editingTeam, player1: e.target.value })}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
             <div>
@@ -494,7 +581,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 required
                 value={editingTeam.player2}
                 onChange={(e) => setEditingTeam({ ...editingTeam, player2: e.target.value })}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
             <div>
@@ -504,7 +591,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 maxLength={80}
                 value={editingTeam.tagline}
                 onChange={(e) => setEditingTeam({ ...editingTeam, tagline: e.target.value })}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
             <div>
@@ -516,7 +603,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     type="button"
                     aria-label={`Select color ${hex}`}
                     onClick={() => setEditingTeam({ ...editingTeam, accentColor: hex })}
-                    className={`h-8 w-8 rounded-full border-2 cursor-pointer transition-transform ${
+                    className={`h-9 w-9 rounded-full border-2 cursor-pointer transition-transform ${
                       editingTeam.accentColor === hex
                         ? 'border-white scale-110'
                         : 'border-transparent hover:scale-105'
@@ -526,18 +613,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/[0.08]">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/[0.08] safe-pb">
               <button
                 type="button"
                 onClick={() => setEditingTeam(null)}
-                className="rounded-lg border border-white/12 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] cursor-pointer"
+                className="rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] cursor-pointer min-h-[42px]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-[#00E676] hover:bg-[#00C853] px-4 py-2 text-xs font-semibold text-[#060807] cursor-pointer disabled:opacity-50"
+                className="liquid-btn-gold rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer min-h-[42px] disabled:opacity-50"
               >
                 {busy ? 'Saving...' : 'Save Team'}
               </button>
@@ -549,14 +636,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Reset Confirmation Modal */}
       {resetConfirmMode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md p-6"
           onClick={() => setResetConfirmMode(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel-strong max-w-sm w-full rounded-2xl p-6 text-center"
+            className="glass-panel-strong max-w-sm w-full rounded-3xl p-6 text-center"
           >
             <AlertTriangle className="mx-auto h-8 w-8 text-amber-400 mb-3" />
             <h2 className="font-display text-2xl font-bold text-white">
@@ -567,7 +654,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
               {resetConfirmMode === 'scores'
                 ? 'Every match score, winner, and bracket progression will be cleared back to Upcoming while preserving your current team names.'
-                : 'All scores, custom team edits, and tournament details will revert to the original Friends Badminton Championship 2026 defaults.'}
+                : 'All scores, custom team edits, and tournament details will revert to the original Bandar Upazila Badminton Tournament Season 3 defaults.'}
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
               <button

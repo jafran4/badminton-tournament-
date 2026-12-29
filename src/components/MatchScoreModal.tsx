@@ -196,14 +196,14 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-modal-title"
       onClick={onClose}
     >
       <div
-        className="glass-panel-strong w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl shadow-2xl shadow-black/60"
+        className="glass-panel-strong w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden flex justify-center pt-3">
@@ -211,19 +211,19 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] px-5 sm:px-6 py-4 sm:py-5">
           <div>
             <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <span className="font-mono-num text-[#00E676]">Match {match.matchNumber}</span>
+              <span className="font-mono-num font-semibold text-[#F5B700]">Match {match.matchNumber}</span>
               <span aria-hidden="true">·</span>
               <span>{match.roundLabel}</span>
               <span aria-hidden="true">·</span>
               <span
                 className={
                   match.status === 'live'
-                    ? 'text-[#00E676] font-semibold'
+                    ? 'text-[#EF4444] font-bold'
                     : match.status === 'completed'
-                    ? 'text-white font-medium'
+                    ? 'text-[#F5B700] font-semibold'
                     : 'text-zinc-400'
                 }
               >
@@ -242,36 +242,36 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close match details"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Scoreboard Face */}
-        <div className="px-6 py-5 bg-white/[0.02] border-b border-white/[0.06]">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-            <div className="text-left">
+        <div className="px-5 sm:px-6 py-5 bg-white/[0.02] border-b border-white/[0.06]">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+            <div className="text-left min-w-0">
               <div className="text-xs font-mono-num text-zinc-400">
                 {teamA ? teamA.name : 'TBD'}
               </div>
-              <div className="font-display text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
+              <div className="font-display text-lg sm:text-2xl font-bold text-white leading-tight mt-0.5 break-words">
                 {formatTeamDisplay(teamA, match.teamALabel)}
               </div>
               {match.winnerTeamId && match.winnerTeamId === match.teamAId && (
-                <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#00E676]">
+                <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#F5B700]">
                   <Trophy className="h-3 w-3" /> Winner
                 </div>
               )}
             </div>
 
-            <div className="text-center px-3">
+            <div className="text-center px-2 sm:px-3">
               <div className="font-mono-num text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                <span className={liveCalc.scoreA > liveCalc.scoreB ? 'text-[#00E676]' : ''}>
+                <span className={liveCalc.scoreA > liveCalc.scoreB ? 'text-[#F5B700]' : ''}>
                   {liveCalc.scoreA}
                 </span>
-                <span className="mx-2 text-zinc-600">:</span>
-                <span className={liveCalc.scoreB > liveCalc.scoreA ? 'text-[#00E676]' : ''}>
+                <span className="mx-1.5 sm:mx-2 text-zinc-600">:</span>
+                <span className={liveCalc.scoreB > liveCalc.scoreA ? 'text-[#F5B700]' : ''}>
                   {liveCalc.scoreB}
                 </span>
               </div>
@@ -280,15 +280,15 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="text-right min-w-0">
               <div className="text-xs font-mono-num text-zinc-400">
                 {teamB ? teamB.name : 'TBD'}
               </div>
-              <div className="font-display text-xl sm:text-2xl font-bold text-white leading-tight mt-0.5">
+              <div className="font-display text-lg sm:text-2xl font-bold text-white leading-tight mt-0.5 break-words">
                 {formatTeamDisplay(teamB, match.teamBLabel)}
               </div>
               {match.winnerTeamId && match.winnerTeamId === match.teamBId && (
-                <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#00E676] justify-end">
+                <div className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#F5B700] justify-end">
                   <Trophy className="h-3 w-3" /> Winner
                 </div>
               )}
@@ -309,13 +309,13 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
         </div>
 
         {/* Score Editor */}
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5 safe-pb">
           {knockoutLocked && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-100 leading-relaxed">
-              <Lock className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#F5B700]/40 bg-[#F5B700]/10 p-3.5 text-xs text-amber-100 leading-relaxed">
+              <Lock className="h-4 w-4 text-[#F5B700] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-amber-200">Knockout Stage Locked</p>
-                <p className="mt-0.5 text-amber-100/80">
+                <p className="font-semibold text-[#F5B700]">Knockout Stage Locked</p>
+                <p className="mt-0.5 text-zinc-200">
                   {TOTAL_LEAGUE_MATCHES - leagueCompletedCount} league match(es) remaining. Semi Finals unlock automatically once all {TOTAL_LEAGUE_MATCHES} Round Robin matches are completed. You can still update court, date, or time below.
                 </p>
               </div>
@@ -326,7 +326,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
             <label className="block text-xs font-medium text-zinc-400 mb-2">
               Match Status
             </label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-black/40 p-1 border border-white/[0.06]">
+            <div className="glass-inset grid grid-cols-3 gap-1.5 rounded-2xl p-1">
               {STATUS_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -337,12 +337,14 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                     setValidationError(null);
                     setConflictIds([]);
                   }}
-                  className={`rounded-lg py-2.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[40px] disabled:opacity-40 disabled:cursor-not-allowed ${
+                  className={`rounded-xl py-2.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap min-h-[42px] disabled:opacity-40 disabled:cursor-not-allowed ${
                     status === opt.id
                       ? opt.id === 'live'
-                        ? 'bg-[#00E676] text-[#060807]'
-                        : 'bg-white text-[#060807]'
-                      : 'text-zinc-400 hover:text-white'
+                        ? 'liquid-btn-red border-[#EF4444]/60'
+                        : opt.id === 'completed'
+                        ? 'liquid-btn-gold'
+                        : 'bg-white/95 text-[#0B0708] shadow-sm'
+                      : 'text-zinc-300 hover:text-white hover:bg-white/[0.06]'
                   }`}
                 >
                   {opt.label}
@@ -357,7 +359,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               <span className="text-xs font-medium text-zinc-400">
                 Set Scores ({sets.length}/3)
               </span>
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={strictBwf}
@@ -365,9 +367,9 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                     setStrictBwf(e.target.checked);
                     setValidationError(null);
                   }}
-                  className="h-3.5 w-3.5 accent-[#00E676] rounded"
+                  className="h-4 w-4 accent-[#F5B700] rounded"
                 />
-                Strict 21-pt BWF rules
+                Strict 21-pt BWF
               </label>
             </div>
 
@@ -375,35 +377,37 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               {sets.map((s, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-[58px_1fr_auto_1fr_36px] items-center gap-2.5"
+                  className="grid grid-cols-[52px_1fr_auto_1fr_40px] items-center gap-2"
                 >
                   <span className="text-xs font-mono-num text-zinc-400">
                     Set {idx + 1}
                   </span>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     max={99}
                     aria-label={`Set ${idx + 1} score for ${formatTeamDisplay(teamA, match.teamALabel)}`}
                     value={s.a}
                     onChange={(e) => updateSetScore(idx, 'a', e.target.value)}
-                    className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-center font-mono-num text-lg font-semibold text-white focus:border-[#00E676] focus:outline-none"
+                    className="glass-input h-12 w-full rounded-2xl px-3 text-center font-mono-num text-lg font-bold text-white focus:outline-none"
                   />
                   <span className="text-zinc-500 font-mono-num">—</span>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     max={99}
                     aria-label={`Set ${idx + 1} score for ${formatTeamDisplay(teamB, match.teamBLabel)}`}
                     value={s.b}
                     onChange={(e) => updateSetScore(idx, 'b', e.target.value)}
-                    className="h-11 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-center font-mono-num text-lg font-semibold text-white focus:border-[#00E676] focus:outline-none"
+                    className="glass-input h-12 w-full rounded-2xl px-3 text-center font-mono-num text-lg font-bold text-white focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => removeSet(idx)}
                     aria-label={`Remove set ${idx + 1}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 hover:bg-red-500/15 hover:text-red-400 transition-colors cursor-pointer"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-zinc-400 hover:bg-[#DC2626]/20 hover:text-[#EF4444] transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -415,14 +419,14 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               <button
                 type="button"
                 onClick={addSet}
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#00E676] hover:text-[#33eb91] transition-colors cursor-pointer"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5B700] hover:text-[#FFD54F] transition-colors cursor-pointer min-h-[36px]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Set {sets.length + 1}
               </button>
             )}
 
-            <div className="mt-3 space-y-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-xs">
+            <div className="glass-inset mt-3 space-y-2 rounded-2xl px-3.5 py-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-zinc-400 font-mono-num">
                   Total Points: <strong className="text-white">{liveCalc.pointsA}</strong> – <strong className="text-white">{liveCalc.pointsB}</strong>
@@ -431,7 +435,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                   {predictedWinnerTeam ? (
                     <>
                       Winner:{' '}
-                      <strong className="text-[#00E676]">
+                      <strong className="text-[#F5B700]">
                         {predictedWinnerTeam.player1} + {predictedWinnerTeam.player2}
                       </strong>
                       {match.round === 'league' ? ' (+2 PTS)' : ''}
@@ -444,7 +448,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               {projectedLeagueWinner && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2 text-[11px] text-zinc-400 font-mono-num">
                   <span>After completing this match:</span>
-                  <span className="text-[#00E676] font-semibold">
+                  <span className="text-[#F5B700] font-semibold">
                     #{projectedLeagueWinner.rank} · {projectedLeagueWinner.points} PTS · PD{' '}
                     {projectedLeagueWinner.pointDiff > 0
                       ? `+${projectedLeagueWinner.pointDiff}`
@@ -464,7 +468,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                 maxLength={40}
                 value={court}
                 onChange={(e) => setCourt(e.target.value)}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
             <div>
@@ -473,7 +477,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                 type="date"
                 value={scheduledDate}
                 onChange={(e) => setScheduledDate(e.target.value)}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
             <div>
@@ -482,7 +486,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                 type="time"
                 value={scheduledTime}
                 onChange={(e) => setScheduledTime(e.target.value)}
-                className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white focus:border-[#00E676] focus:outline-none"
+                className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white focus:outline-none"
               />
             </div>
           </div>
@@ -495,7 +499,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Umpire: Rakib · Shuttle: Yonex AS-30"
-              className="h-10 w-full rounded-lg border border-white/10 bg-black/50 px-3 text-sm text-white placeholder:text-zinc-600 focus:border-[#00E676] focus:outline-none"
+              className="glass-input h-11 w-full rounded-xl px-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
 
@@ -531,7 +535,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleSave(true)}
-                  className="rounded-lg bg-amber-400 hover:bg-amber-300 px-3.5 py-2 text-xs font-semibold text-[#060807] cursor-pointer disabled:opacity-50"
+                  className="rounded-lg bg-[#F5B700] hover:bg-[#FFD043] px-3.5 py-2.5 text-xs font-semibold text-[#0B0708] cursor-pointer disabled:opacity-50 min-h-[40px]"
                 >
                   Recalculate & Reset Knockout
                 </button>
@@ -539,11 +543,11 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-white/[0.08]">
+          <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer min-h-[42px]"
+              className="rounded-xl border border-white/12 px-4 py-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer min-h-[44px]"
             >
               Close
             </button>
@@ -553,7 +557,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleSave(false)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer min-h-[42px] disabled:opacity-50"
+                  className="liquid-btn-red inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-semibold cursor-pointer min-h-[44px] disabled:opacity-50"
                 >
                   Save as {status === 'live' ? 'Live' : 'Draft'}
                 </button>
@@ -561,7 +565,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={() => handleSave(false, 'completed')}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-2.5 text-xs font-semibold text-[#060807] transition-colors cursor-pointer min-h-[42px] disabled:opacity-50"
+                  className="liquid-btn-gold inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold cursor-pointer min-h-[44px] disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                   {busy ? 'Saving...' : 'Complete & Update Table'}
@@ -572,7 +576,7 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={() => handleSave(false)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-2.5 text-xs font-semibold text-[#060807] transition-colors cursor-pointer min-h-[42px] disabled:opacity-50"
+                className="liquid-btn-gold inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs font-bold cursor-pointer min-h-[44px] disabled:opacity-50"
               >
                 <Check className="h-4 w-4" />
                 {busy ? 'Saving...' : status === 'completed' ? 'Save & Update Table' : 'Save Match'}
