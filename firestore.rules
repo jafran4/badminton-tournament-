@@ -23,17 +23,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email == 'likhonfarazi401@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
-    }
-
     function isValidTeamId(val) {
       return val is string && val.size() <= 32 && val.matches('^team-[1-7]$');
     }
@@ -155,45 +144,43 @@ service cloud.firestore {
       && data.updatedAt == request.time;
     }
 
-    // --- Public Tournament Metadata (Non-PII) ---
+    // --- Open Tournament Metadata (Non-PII, Schema-Validated) ---
     match /tournament/{tournamentId} {
       allow get: if isValidId(tournamentId) && (resource == null || resource.data.season is string);
       allow list: if resource.data.season is string;
-      allow create: if isAdmin() && isValidId(tournamentId) && incoming().id == tournamentId && isValidTournament(incoming());
-      allow update: if isAdmin()
-        && isValidId(tournamentId)
+      allow create: if isValidId(tournamentId) && tournamentId == 'fbc-2026' && incoming().id == tournamentId && isValidTournament(incoming());
+      allow update: if isValidId(tournamentId)
+        && tournamentId == 'fbc-2026'
         && isValidTournament(incoming())
         && incoming().id == existing().id
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'venue', 'season', 'format', 'status',
           'completedMatches', 'championTeamId', 'runnerUpTeamId', 'updatedAt'
         ]);
-      allow delete: if isAdmin() && isValidId(tournamentId);
+      allow delete: if false;
     }
 
-    // --- Public Teams Collection (Non-PII) ---
+    // --- Open Teams Collection (Non-PII, Schema-Validated) ---
     match /teams/{teamId} {
       allow get: if isValidId(teamId) && (resource == null || resource.data.number is int);
       allow list: if resource.data.number >= 1 && resource.data.number <= 7;
-      allow create: if isAdmin() && isValidTeamId(teamId) && incoming().id == teamId && isValidTeam(incoming());
-      allow update: if isAdmin()
-        && isValidTeamId(teamId)
+      allow create: if isValidTeamId(teamId) && incoming().id == teamId && isValidTeam(incoming());
+      allow update: if isValidTeamId(teamId)
         && isValidTeam(incoming())
         && incoming().id == existing().id
         && incoming().number == existing().number
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'player1', 'player2', 'tagline', 'accentColor', 'seedLabel', 'hasBye', 'updatedAt'
         ]);
-      allow delete: if isAdmin() && isValidTeamId(teamId);
+      allow delete: if false;
     }
 
-    // --- Public Matches Collection (Non-PII) ---
+    // --- Open Matches Collection (Non-PII, Schema-Validated) ---
     match /matches/{matchId} {
       allow get: if isValidId(matchId) && (resource == null || resource.data.matchNumber is int);
       allow list: if resource.data.matchNumber >= 1 && resource.data.matchNumber <= 6;
-      allow create: if isAdmin() && isValidId(matchId) && matchId.matches('^match-[1-6]$') && incoming().id == matchId && isValidMatch(incoming());
-      allow update: if isAdmin()
-        && isValidId(matchId)
+      allow create: if isValidId(matchId) && matchId.matches('^match-[1-6]$') && incoming().id == matchId && isValidMatch(incoming());
+      allow update: if isValidId(matchId)
         && matchId.matches('^match-[1-6]$')
         && isValidMatch(incoming())
         && incoming().id == existing().id
@@ -207,17 +194,17 @@ service cloud.firestore {
           'sets', 'scoreA', 'scoreB', 'pointsA', 'pointsB',
           'winnerTeamId', 'notes', 'updatedAt'
         ]);
-      allow delete: if isAdmin() && isValidId(matchId) && matchId.matches('^match-[1-6]$');
+      allow delete: if false;
     }
 
-    // --- Admin Allowlist (Read-Only for Self, No Client Writes) ---
+    // --- Admin Allowlist (Locked, No Client Writes) ---
     match /admins/{adminUid} {
       allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
       allow list: if false;
       allow create, update, delete: if false;
     }
 
-    // --- Startup Connection Check Doc (Read Only, Non-Existent) ---
+    // --- Startup Connection Check Doc (Non-Existent) ---
     match /test/connection {
       allow get: if false;
       allow write: if false;

@@ -4,15 +4,11 @@ import {
   Check,
   Database,
   Edit3,
-  KeyRound,
-  LogOut,
   RotateCcw,
-  Shield,
   Trophy,
 } from 'lucide-react';
 import { TEAM_COLOR_SWATCHES } from '../data/seedData';
 import { useTournament } from '../context/TournamentContext';
-import { ADMIN_EMAIL } from '../lib/firebase';
 import {
   formatSchedule,
   formatTeamDisplay,
@@ -25,7 +21,6 @@ interface AdminDashboardViewProps {
 }
 
 type AdminTab = 'matches' | 'teams' | 'settings';
-type AuthMethod = 'passcode' | 'google';
 
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onInspectMatch,
@@ -35,32 +30,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     teams,
     matches,
     isSeeded,
-    user,
-    isAdmin,
-    adminPasscodeStatus,
-    isPasscodeUnlocked,
     busy,
-    signInAdmin,
-    signOutAdmin,
-    refreshAdminStatus,
-    setupAdminCredentials,
-    loginAdminCredentials,
-    logoutAdminCredentials,
     saveTeam,
     saveSettings,
     syncInitialData,
     resetTournamentResults,
   } = useTournament();
 
-  useEffect(() => {
-    void refreshAdminStatus();
-  }, [refreshAdminStatus]);
-
   const [tab, setTab] = useState<AdminTab>('matches');
-  const [authMethod, setAuthMethod] = useState<AuthMethod>('passcode');
-  const [adminIdInput, setAdminIdInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
-  const [authError, setAuthError] = useState<string | null>(null);
   const [editingTeam, setEditingTeam] = useState<Team | null>(null);
   const [resetConfirmMode, setResetConfirmMode] = useState<'scores' | 'full' | null>(null);
 
@@ -79,202 +56,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       format: tournament.format,
     });
   }, [tournament.name, tournament.venue, tournament.season, tournament.format]);
-
-  const needsFirstRunSetup =
-    adminPasscodeStatus.loaded &&
-    !adminPasscodeStatus.envConfigured &&
-    !adminPasscodeStatus.claimed;
-
-  const hasConsoleAccess = isAdmin || isPasscodeUnlocked;
-
-  const handlePasscodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    const trimmedId = adminIdInput.trim();
-    if (!trimmedId || !passwordInput) {
-      setAuthError('Enter both Admin ID and password.');
-      return;
-    }
-
-    const res = needsFirstRunSetup
-      ? await setupAdminCredentials(trimmedId, passwordInput)
-      : await loginAdminCredentials(trimmedId, passwordInput);
-
-    if (!res.ok) {
-      setAuthError(res.error || 'Authentication failed.');
-      return;
-    }
-    setPasswordInput('');
-  };
-
-  const handleSignOutAll = async () => {
-    if (isPasscodeUnlocked) {
-      await logoutAdminCredentials();
-    }
-    if (user) {
-      await signOutAdmin();
-    }
-  };
-
-  // Sign-In Gate (when neither Google Admin nor Admin ID session is active)
-  if (!hasConsoleAccess) {
-    return (
-      <div className="py-10 sm:py-16 flex items-center justify-center animate-fade-up">
-        <div className="glass-panel-strong max-w-md w-full rounded-2xl p-7 sm:p-8">
-          <div className="text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00E676]/30 bg-[#00E676]/10 text-[#00E676]">
-              <Shield className="h-7 w-7" />
-            </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              Admin Console
-            </h1>
-            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-              Sign in to manage match scores, schedules, team details, and tournament resets.
-            </p>
-          </div>
-
-          {/* Auth Method Switch */}
-          <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-white/[0.08] bg-black/40 p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMethod('passcode');
-                setAuthError(null);
-              }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer min-h-[38px] ${
-                authMethod === 'passcode'
-                  ? 'bg-[#00E676] text-[#060807]'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Admin ID
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMethod('google');
-                setAuthError(null);
-              }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer min-h-[38px] ${
-                authMethod === 'google'
-                  ? 'bg-[#00E676] text-[#060807]'
-                  : 'text-zinc-400 hover:text-white'
-              }`}
-            >
-              <Shield className="h-3.5 w-3.5" />
-              Google Sign-In
-            </button>
-          </div>
-
-          {authMethod === 'passcode' ? (
-            <form onSubmit={handlePasscodeSubmit} className="mt-6 space-y-4">
-              {needsFirstRunSetup && (
-                <div className="rounded-xl border border-[#00E676]/30 bg-[#00E676]/[0.07] p-3.5 text-xs text-zinc-200 leading-relaxed">
-                  First-time setup: enter your desired Admin ID and password (minimum 6 characters) to claim this session securely on the server. Set <code className="font-mono-num text-[#00E676]">ADMIN_ID</code> and <code className="font-mono-num text-[#00E676]">ADMIN_PASSWORD</code> in Secrets before deploying publicly.
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="admin-id-input" className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Admin ID
-                </label>
-                <input
-                  id="admin-id-input"
-                  type="text"
-                  autoComplete="username"
-                  maxLength={40}
-                  required
-                  value={adminIdInput}
-                  onChange={(e) => {
-                    setAdminIdInput(e.target.value);
-                    setAuthError(null);
-                  }}
-                  placeholder="Enter Admin ID"
-                  className="h-11 w-full rounded-lg border border-white/12 bg-black/50 px-3.5 text-sm text-white placeholder:text-zinc-600 focus:border-[#00E676] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="admin-password-input" className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Password
-                </label>
-                <input
-                  id="admin-password-input"
-                  type="password"
-                  autoComplete={needsFirstRunSetup ? 'new-password' : 'current-password'}
-                  maxLength={128}
-                  required
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    setAuthError(null);
-                  }}
-                  placeholder={needsFirstRunSetup ? 'Choose password (6+ characters)' : 'Enter password'}
-                  className="h-11 w-full rounded-lg border border-white/12 bg-black/50 px-3.5 text-sm text-white placeholder:text-zinc-600 focus:border-[#00E676] focus:outline-none"
-                />
-              </div>
-
-              {authError && (
-                <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">
-                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                  <span>{authError}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00E676] hover:bg-[#00C853] px-5 py-3 text-sm font-semibold text-[#060807] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
-              >
-                <KeyRound className="h-4 w-4" />
-                {busy
-                  ? 'Verifying...'
-                  : needsFirstRunSetup
-                  ? 'Set Admin Credentials & Sign In'
-                  : 'Sign In to Admin Console'}
-              </button>
-            </form>
-          ) : (
-            <div className="mt-6 space-y-4 text-center">
-              {user && !isAdmin ? (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-100 leading-relaxed">
-                  Signed in as <strong>{user.email}</strong>. Cloud database writes require the tournament administrator account ({ADMIN_EMAIL}).
-                </div>
-              ) : (
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Google Sign-In authorizes direct live saves to the Firestore cloud database across all spectator devices.
-                </p>
-              )}
-
-              <button
-                type="button"
-                disabled={busy}
-                onClick={user && !isAdmin ? signOutAdmin : signInAdmin}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00E676] hover:bg-[#00C853] px-5 py-3 text-sm font-semibold text-[#060807] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
-              >
-                {user && !isAdmin ? (
-                  <>
-                    <LogOut className="h-4 w-4" />
-                    Sign Out & Switch Account
-                  </>
-                ) : (
-                  <>
-                    <Shield className="h-4 w-4" />
-                    {busy ? 'Opening Google Sign-In...' : 'Continue with Google'}
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-
-          <p className="mt-5 text-center text-[11px] text-zinc-500">
-            Credentials are verified on the server. Session tokens stay in memory only.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   const handleSaveTeamSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,52 +77,19 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
           <div className="text-xs font-medium text-[#00E676]">
-            {isAdmin
-              ? `Cloud Admin Connected · ${user?.email}`
-              : `Admin ID Session · ${adminPasscodeStatus.adminId || 'Active'}`}
+            Open Tournament Desk
           </div>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mt-1">
             Admin Dashboard
           </h1>
+          <p className="mt-2 text-sm text-zinc-400">
+            Update match scores, statuses, schedules, team details, or reset tournament results directly. Changes sync live to Firestore.
+          </p>
         </div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleSignOutAll}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.1] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer min-h-[40px] self-start sm:self-auto"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
       </div>
 
-      {/* Cloud Database Write Authorization Banner (when logged in via Admin ID without Google Auth yet) */}
-      {!isAdmin && (
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Shield className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <h2 className="text-sm font-semibold text-amber-100">
-                Connect Google to Save Changes to Firestore
-              </h2>
-              <p className="mt-1 text-xs text-amber-100/80 leading-relaxed">
-                Your Admin ID session is verified. Because Firestore security rules require a verified Google admin session (<strong className="text-white">{ADMIN_EMAIL}</strong>) for live database writes, connect Google once to save scores, team edits, or resets.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={signInAdmin}
-            className="rounded-lg bg-amber-400 hover:bg-amber-300 px-4 py-2.5 text-xs font-semibold text-[#060807] cursor-pointer whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-50"
-          >
-            Connect Google
-          </button>
-        </div>
-      )}
-
       {/* First-Time Firestore Initialization Prompt */}
-      {isAdmin && !isSeeded && (
+      {!isSeeded && (
         <div className="rounded-2xl border border-[#00E676]/40 bg-[#0d1812] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Database className="h-5 w-5 text-[#00E676] shrink-0 mt-0.5" />
@@ -350,7 +98,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 Initialize Cloud Database
               </h2>
               <p className="mt-1 text-xs text-zinc-300 leading-relaxed">
-                Your Firestore database is ready. Click Initialize to persist all 7 teams and 6 knockout fixtures so updates sync live for everyone.
+                Click Initialize to save all 7 teams and 6 knockout fixtures to Firestore so updates sync live across devices.
               </p>
             </div>
           </div>
@@ -462,7 +210,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           className="inline-flex items-center gap-1.5 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-3.5 py-2 text-xs font-semibold text-[#060807] cursor-pointer whitespace-nowrap min-h-[36px]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          {isAdmin ? 'Edit' : 'View'}
+                          Edit
                         </button>
                       </td>
                     </tr>
@@ -502,12 +250,11 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               </div>
               <button
                 type="button"
-                disabled={!isAdmin}
                 onClick={() => setEditingTeam({ ...team })}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/12 hover:bg-white/[0.08] py-2 text-xs font-semibold text-white cursor-pointer min-h-[40px] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/12 hover:bg-white/[0.08] py-2 text-xs font-semibold text-white cursor-pointer min-h-[40px]"
               >
                 <Edit3 className="h-3.5 w-3.5" />
-                {isAdmin ? 'Edit Team Info' : 'Connect Google to Edit'}
+                Edit Team Info
               </button>
             </div>
           ))}
@@ -572,8 +319,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
             <button
               type="submit"
-              disabled={busy || !isAdmin}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-2.5 text-xs font-semibold text-[#060807] cursor-pointer min-h-[42px] disabled:opacity-40 disabled:cursor-not-allowed"
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#00E676] hover:bg-[#00C853] px-5 py-2.5 text-xs font-semibold text-[#060807] cursor-pointer min-h-[42px] disabled:opacity-50"
             >
               <Check className="h-4 w-4" />
               {busy ? 'Saving...' : 'Save Details'}
@@ -593,18 +340,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <div className="space-y-3">
               <button
                 type="button"
-                disabled={busy || !isAdmin}
+                disabled={busy}
                 onClick={() => setResetConfirmMode('scores')}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-4 py-3 text-xs font-semibold text-amber-200 cursor-pointer min-h-[44px] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-4 py-3 text-xs font-semibold text-amber-200 cursor-pointer min-h-[44px] disabled:opacity-50"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset Match Results (Keep Teams)
               </button>
               <button
                 type="button"
-                disabled={busy || !isAdmin}
+                disabled={busy}
                 onClick={() => setResetConfirmMode('full')}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 px-4 py-3 text-xs font-semibold text-red-200 cursor-pointer min-h-[44px] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-red-500/35 bg-red-500/10 hover:bg-red-500/20 px-4 py-3 text-xs font-semibold text-red-200 cursor-pointer min-h-[44px] disabled:opacity-50"
               >
                 <AlertTriangle className="h-4 w-4" />
                 Full Reset to Official Defaults
