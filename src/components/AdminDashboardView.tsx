@@ -159,7 +159,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Tab 1: Matches & Scores */}
       {tab === 'matches' && (
-        <div className="space-y-4">
+        <div key="tab-matches" className="animate-section-enter space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="glass-inset inline-flex items-center gap-1 rounded-2xl p-1">
               {(
@@ -409,7 +409,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Tab 2: Manage Teams */}
       {tab === 'teams' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div key="tab-teams" className="animate-section-enter grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {teams.map((team) => (
             <div
               key={team.id}
@@ -448,7 +448,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Tab 3: Settings & Reset */}
       {tab === 'settings' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div key="tab-settings" className="animate-section-enter grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={handleSaveSettingsSubmit}
             className="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5"
@@ -549,7 +549,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Edit Team Modal */}
       {editingTeam && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
+          className="animate-backdrop-enter fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
           onClick={() => setEditingTeam(null)}
           role="dialog"
           aria-modal="true"
@@ -557,7 +557,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <form
             onSubmit={handleSaveTeamSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel-strong w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
+            className="animate-sheet-enter glass-panel-strong w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4"
           >
             <h2 className="font-display text-2xl font-bold text-white">
               Edit {editingTeam.name}
@@ -636,14 +636,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Reset Confirmation Modal */}
       {resetConfirmMode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md p-6"
+          className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-md p-6"
           onClick={() => setResetConfirmMode(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel-strong max-w-sm w-full rounded-3xl p-6 text-center"
+            className="animate-sheet-enter glass-panel-strong max-w-sm w-full rounded-3xl p-6 text-center"
           >
             <AlertTriangle className="mx-auto h-8 w-8 text-sky-300 mb-3" />
             <h2 className="font-display text-2xl font-bold text-white">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, ChevronDown, ChevronUp, Edit3, ListOrdered, Lock, MapPin, Trophy } from 'lucide-react';
+import { Calendar, ChevronDown, Edit3, ListOrdered, Lock, MapPin, Trophy } from 'lucide-react';
 import { TOTAL_LEAGUE_MATCHES } from '../data/seedData';
 import { useTournament } from '../context/TournamentContext';
 import {
@@ -113,75 +113,77 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
               {leagueCompletedCount}/{TOTAL_LEAGUE_MATCHES} done
             </span>
           </div>
-          {showLiveTable ? (
-            <ChevronUp className="h-4 w-4 text-[#7DD3FC] shrink-0" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
-          )}
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 transition-transform duration-300 ${
+              showLiveTable ? 'rotate-180 text-[#7DD3FC]' : 'text-zinc-400'
+            }`}
+          />
         </button>
 
-        {showLiveTable && (
-          <div className="overflow-x-auto border-t border-white/[0.06]">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-white/[0.02] text-[11px] font-medium text-zinc-400 border-b border-white/[0.06]">
-                  <th className="py-2 pl-4 sm:pl-5 pr-1.5 w-8">#</th>
-                  <th className="py-2 px-1.5">Team</th>
-                  <th className="py-2 px-1.5 text-center hidden sm:table-cell">P</th>
-                  <th className="py-2 px-1.5 text-center">W-L</th>
-                  <th className="py-2 px-1.5 text-center">PD</th>
-                  <th className="py-2 pl-1.5 pr-4 sm:pr-5 text-center text-[#7DD3FC]">PTS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.04] text-xs">
-                {standings.map((row, idx) => (
-                  <tr
-                    key={row.team.id}
-                    className={`${idx === 3 ? 'border-b border-b-[#7DD3FC]/50' : ''} ${
-                      row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#7DD3FC]/[0.04]' : ''
-                    }`}
-                  >
-                    <td
-                      className={`py-2.5 pl-4 sm:pl-5 pr-1.5 font-mono-num font-bold ${
-                        row.rank <= 4 ? 'text-[#7DD3FC]' : 'text-zinc-500'
-                      }`}
-                    >
-                      {row.rank}
-                    </td>
-                    <td className="py-2.5 px-1.5 font-medium text-white truncate max-w-[155px] sm:max-w-none">
-                      {row.team.player1} + {row.team.player2}
-                    </td>
-                    <td className="py-2.5 px-1.5 text-center font-mono-num text-zinc-400 hidden sm:table-cell">
-                      {row.played}
-                    </td>
-                    <td className="py-2.5 px-1.5 text-center font-mono-num text-zinc-200 whitespace-nowrap">
-                      {row.wins}-{row.losses}
-                    </td>
-                    <td
-                      className={`py-2.5 px-1.5 text-center font-mono-num font-semibold ${
-                        row.pointDiff > 0
-                          ? 'text-[#7DD3FC]'
-                          : row.pointDiff < 0
-                          ? 'text-rose-300'
-                          : 'text-zinc-400'
-                      }`}
-                    >
-                      {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
-                    </td>
-                    <td className="py-2.5 pl-1.5 pr-4 sm:pr-5 text-center font-mono-num font-bold text-white">
-                      {row.points}
-                    </td>
+        <div className="collapse-grid" data-open={showLiveTable ? 'true' : 'false'}>
+          <div>
+            <div className="overflow-x-auto border-t border-white/[0.06]">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-white/[0.02] text-[11px] font-medium text-zinc-400 border-b border-white/[0.06]">
+                    <th className="py-2 pl-4 sm:pl-5 pr-1.5 w-8">#</th>
+                    <th className="py-2 px-1.5">Team</th>
+                    <th className="py-2 px-1.5 text-center hidden sm:table-cell">P</th>
+                    <th className="py-2 px-1.5 text-center">W-L</th>
+                    <th className="py-2 px-1.5 text-center">PD</th>
+                    <th className="py-2 pl-1.5 pr-4 sm:pr-5 text-center text-[#7DD3FC]">PTS</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-white/[0.04] text-xs">
+                  {standings.map((row, idx) => (
+                    <tr
+                      key={row.team.id}
+                      className={`${idx === 3 ? 'border-b border-b-[#7DD3FC]/50' : ''} ${
+                        row.rank <= 4 && leagueCompletedCount > 0 ? 'bg-[#7DD3FC]/[0.04]' : ''
+                      }`}
+                    >
+                      <td
+                        className={`py-2.5 pl-4 sm:pl-5 pr-1.5 font-mono-num font-bold ${
+                          row.rank <= 4 ? 'text-[#7DD3FC]' : 'text-zinc-500'
+                        }`}
+                      >
+                        {row.rank}
+                      </td>
+                      <td className="py-2.5 px-1.5 font-medium text-white truncate max-w-[155px] sm:max-w-none">
+                        {row.team.player1} + {row.team.player2}
+                      </td>
+                      <td className="py-2.5 px-1.5 text-center font-mono-num text-zinc-400 hidden sm:table-cell">
+                        {row.played}
+                      </td>
+                      <td className="py-2.5 px-1.5 text-center font-mono-num text-zinc-200 whitespace-nowrap">
+                        {row.wins}-{row.losses}
+                      </td>
+                      <td
+                        className={`py-2.5 px-1.5 text-center font-mono-num font-semibold ${
+                          row.pointDiff > 0
+                            ? 'text-[#7DD3FC]'
+                            : row.pointDiff < 0
+                            ? 'text-rose-300'
+                            : 'text-zinc-400'
+                        }`}
+                      >
+                        {row.pointDiff > 0 ? `+${row.pointDiff}` : row.pointDiff}
+                      </td>
+                      <td className="py-2.5 pl-1.5 pr-4 sm:pr-5 text-center font-mono-num font-bold text-white">
+                        {row.points}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Round 1–7 Sub-filter when viewing League */}
       {filter === 'league' && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="animate-section-enter flex items-center gap-2 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setLeagueRoundFilter(0)}
@@ -210,25 +212,26 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
         </div>
       )}
 
-      {filteredMatches.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-12 text-center">
-          <p className="text-base font-medium text-white">No matching fixtures</p>
-          <p className="mt-1 text-sm text-zinc-400">
-            Switch filter tabs to browse all 24 championship matches.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setFilter('all');
-              setLeagueRoundFilter(0);
-            }}
-            className="mt-5 rounded-lg bg-white/10 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-          >
-            Show All Matches
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div key={`${filter}-${leagueRoundFilter}`} className="animate-section-enter">
+        {filteredMatches.length === 0 ? (
+          <div className="glass-panel rounded-3xl p-12 text-center">
+            <p className="text-base font-medium text-white">No matching fixtures</p>
+            <p className="mt-1 text-sm text-zinc-400">
+              Switch filter tabs to browse all 24 championship matches.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFilter('all');
+                setLeagueRoundFilter(0);
+              }}
+              className="mt-5 rounded-xl bg-white/10 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+            >
+              Show All Matches
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {filteredMatches.map((m) => {
             const teamA = getTeamById(teams, m.teamAId);
             const teamB = getTeamById(teams, m.teamBId);
@@ -369,7 +372,8 @@ export const LiveMatchCenterView: React.FC<LiveMatchCenterViewProps> = ({
             );
           })}
         </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

@@ -133,13 +133,13 @@ export const TeamsView: React.FC<TeamsViewProps> = ({ onInspectMatch }) => {
       {/* Selected Team Detail Drawer */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
+          className="animate-backdrop-enter fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
           onClick={() => setSelected(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="glass-panel-strong w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[85vh] overflow-y-auto"
+            className="animate-sheet-enter glass-panel-strong w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-4">

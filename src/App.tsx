@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { BracketView } from './components/BracketView';
@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LiveMatchCenterView } from './components/LiveMatchCenterView';
 import { MatchScoreModal } from './components/MatchScoreModal';
 import { Navbar } from './components/Navbar';
+import { Snowfall } from './components/Snowfall';
 import { StandingsView } from './components/StandingsView';
 import { TeamsView } from './components/TeamsView';
 import { TournamentProvider, useTournament } from './context/TournamentContext';
@@ -16,7 +17,18 @@ import type { AppView, Match } from './types/tournament';
 const AppShell: React.FC = () => {
   const { tournament, matches, loading, isAdmin, toast, dismissToast } = useTournament();
   const [activeView, setActiveView] = useState<AppView>('dashboard');
+  const [displayedView, setDisplayedView] = useState<AppView>('dashboard');
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+    };
+  }, []);
 
   const selectedMatch = selectedMatchId
     ? matches.find((m) => m.id === selectedMatchId) ?? null
@@ -24,8 +36,30 @@ const AppShell: React.FC = () => {
   const hasLiveMatch = matches.some((m) => m.status === 'live');
 
   const handleSelectView = (view: AppView) => {
+    if (view === activeView && !isTransitioning) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      setDisplayedView(view);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
+    setIsTransitioning(true);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setDisplayedView(view);
+      setIsTransitioning(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      transitionTimerRef.current = null;
+    }, 150);
   };
 
   const handleInspectMatch = (match: Match) => {
@@ -39,8 +73,10 @@ const AppShell: React.FC = () => {
         <div className="liquid-orb liquid-orb-ice" />
         <div className="liquid-orb liquid-orb-aurora" />
         <div className="liquid-orb liquid-orb-snow" />
-        <div className="winter-snow-layer" />
       </div>
+
+      {/* Real 60fps Animated Canvas Snowfall */}
+      <Snowfall />
 
       <Navbar
         activeView={activeView}
@@ -49,7 +85,7 @@ const AppShell: React.FC = () => {
         isAdmin={isAdmin}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-28 md:pb-12">
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-28 md:pb-12">
         {loading ? (
           <div className="space-y-6 animate-pulse">
             <div className="glass-panel h-[420px] rounded-3xl" />
@@ -60,39 +96,42 @@ const AppShell: React.FC = () => {
             </div>
           </div>
         ) : (
-          <>
-            {activeView === 'dashboard' && (
+          <div
+            key={displayedView}
+            className={`page-stage ${isTransitioning ? 'page-stage-exiting' : 'animate-page-enter'}`}
+          >
+            {displayedView === 'dashboard' && (
               <DashboardView
                 onSelectView={handleSelectView}
                 onInspectMatch={handleInspectMatch}
               />
             )}
-            {activeView === 'standings' && (
+            {displayedView === 'standings' && (
               <StandingsView onSelectView={handleSelectView} />
             )}
-            {activeView === 'bracket' && (
+            {displayedView === 'bracket' && (
               <BracketView
                 onInspectMatch={handleInspectMatch}
                 onSelectChampionView={() => handleSelectView('champion')}
               />
             )}
-            {activeView === 'matches' && (
+            {displayedView === 'matches' && (
               <LiveMatchCenterView onInspectMatch={handleInspectMatch} />
             )}
-            {activeView === 'teams' && (
+            {displayedView === 'teams' && (
               <TeamsView onInspectMatch={handleInspectMatch} />
             )}
-            {activeView === 'champion' && (
+            {displayedView === 'champion' && (
               <ChampionView onSelectView={handleSelectView} />
             )}
-            {activeView === 'admin' && (
+            {displayedView === 'admin' && (
               <AdminDashboardView onInspectMatch={handleInspectMatch} />
             )}
-          </>
+          </div>
         )}
       </main>
 
-      <footer className="hidden md:block border-t border-white/[0.12] bg-white/[0.03] backdrop-blur-2xl">
+      <footer className="relative z-10 hidden md:block border-t border-white/[0.12] bg-white/[0.03] backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 lg:px-8 py-6 text-xs text-zinc-400">
           <span className="font-medium text-white">{tournament.name}</span>
           <div className="flex items-center gap-6">
@@ -124,7 +163,7 @@ const AppShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm"
+          className="fixed bottom-24 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 sm:max-w-sm animate-sheet-enter"
         >
           <div
             className={`glass-panel-strong rounded-2xl px-4 py-3 flex items-center gap-3 border ${

@@ -196,14 +196,14 @@ export const MatchScoreModal: React.FC<MatchScoreModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-md p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-modal-title"
       onClick={onClose}
     >
       <div
-        className="glass-panel-strong w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl"
+        className="animate-sheet-enter glass-panel-strong w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden flex justify-center pt-3">
