@@ -127,6 +127,21 @@ async function createApp(): Promise<express.Express> {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '16kb' }));
 
+  // Ensure all API routes return JSON and never cache stale auth state
+  app.use('/api', (_req: Request, res: Response, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  // Handle malformed JSON payloads with JSON rather than HTML error page
+  app.use((err: Error & { status?: number }, _req: Request, res: Response, next: express.NextFunction) => {
+    if (err instanceof SyntaxError && err.status === 400) {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    next(err);
+  });
+
   app.get('/api/admin/status', (req: Request, res: Response) => {
     const envCreds = getEnvCredentials();
     const session = getValidSession(req);
@@ -274,6 +289,11 @@ async function createApp(): Promise<express.Express> {
       adminId: session.record.adminId,
       expiresAt: session.record.expiresAt,
     });
+  });
+
+  // Prevent unknown /api/* requests from falling through to HTML index.html
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   if (!IS_PROD) {

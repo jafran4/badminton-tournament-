@@ -69,6 +69,7 @@ interface TournamentContextValue {
   notify: (message: string, tone?: ToastNotice['tone']) => void;
   signInAdmin: () => Promise<void>;
   signOutAdmin: () => Promise<void>;
+  refreshAdminStatus: () => Promise<void>;
   setupAdminCredentials: (adminId: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginAdminCredentials: (adminId: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logoutAdminCredentials: () => Promise<void>;
@@ -139,36 +140,43 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return unsub;
   }, []);
 
+  const refreshAdminStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/status', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
+        },
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
+        setAdminPasscodeStatus((prev) => ({ ...prev, loaded: true }));
+        return;
+      }
+      const data = (await res.json()) as {
+        envConfigured: boolean;
+        claimed: boolean;
+        authenticated: boolean;
+        adminId: string | null;
+      };
+      setAdminPasscodeStatus({
+        loaded: true,
+        envConfigured: Boolean(data.envConfigured),
+        claimed: Boolean(data.claimed),
+        authenticated: Boolean(data.authenticated),
+        adminId: data.adminId,
+      });
+    } catch {
+      setAdminPasscodeStatus((prev) => ({ ...prev, loaded: true }));
+    }
+  }, [adminToken]);
+
   // Load server Admin ID/password setup status (never stores tokens in localStorage)
   useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch('/api/admin/status');
-        if (!res.ok) throw new Error('Status check failed');
-        const data = (await res.json()) as {
-          envConfigured: boolean;
-          claimed: boolean;
-          authenticated: boolean;
-          adminId: string | null;
-        };
-        if (!active) return;
-        setAdminPasscodeStatus({
-          loaded: true,
-          envConfigured: Boolean(data.envConfigured),
-          claimed: Boolean(data.claimed),
-          authenticated: Boolean(data.authenticated),
-          adminId: data.adminId,
-        });
-      } catch {
-        if (!active) return;
-        setAdminPasscodeStatus((prev) => ({ ...prev, loaded: true }));
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
+    void refreshAdminStatus();
+  }, [refreshAdminStatus]);
 
   // Firestore startup connection test & live listeners
   useEffect(() => {
@@ -288,15 +296,28 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setBusy(true);
         const res = await fetch('/api/admin/setup', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ adminId, password }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          return {
+            ok: false,
+            error: `Server returned an unexpected response (HTTP ${res.status}). Refresh the page and try again.`,
+          };
+        }
         const data = (await res.json()) as {
           authenticated?: boolean;
           adminId?: string;
           token?: string;
           error?: string;
         };
+        if (res.status === 409) {
+          await refreshAdminStatus();
+          return { ok: false, error: data.error || 'Admin credentials are already configured. Try signing in instead.' };
+        }
         if (!res.ok || !data.token) {
           return { ok: false, error: data.error || 'Could not set up admin credentials.' };
         }
@@ -310,13 +331,19 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         });
         notify('Admin credentials saved and signed in.', 'success');
         return { ok: true };
-      } catch {
-        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        return {
+          ok: false,
+          error: msg
+            ? `Unable to reach server (${msg}). Make sure the app preview has finished reloading.`
+            : 'Unable to reach server. Please try again.',
+        };
       } finally {
         setBusy(false);
       }
     },
-    [notify]
+    [notify, refreshAdminStatus]
   );
 
   const loginAdminCredentials = useCallback(
@@ -325,15 +352,28 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         setBusy(true);
         const res = await fetch('/api/admin/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ adminId, password }),
         });
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          return {
+            ok: false,
+            error: `Server returned an unexpected response (HTTP ${res.status}). Refresh the page and try again.`,
+          };
+        }
         const data = (await res.json()) as {
           authenticated?: boolean;
           adminId?: string;
           token?: string;
           error?: string;
         };
+        if (res.status === 409) {
+          await refreshAdminStatus();
+          return { ok: false, error: data.error || 'Complete first-run setup first.' };
+        }
         if (!res.ok || !data.token) {
           return { ok: false, error: data.error || 'Invalid Admin ID or password.' };
         }
@@ -346,13 +386,19 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }));
         notify('Admin console unlocked.', 'success');
         return { ok: true };
-      } catch {
-        return { ok: false, error: 'Unable to reach server. Please try again.' };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        return {
+          ok: false,
+          error: msg
+            ? `Unable to reach server (${msg}). Make sure the app preview has finished reloading.`
+            : 'Unable to reach server. Please try again.',
+        };
       } finally {
         setBusy(false);
       }
     },
-    [notify]
+    [notify, refreshAdminStatus]
   );
 
   const logoutAdminCredentials = useCallback(async () => {
@@ -542,6 +588,7 @@ export const TournamentProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     notify,
     signInAdmin,
     signOutAdmin,
+    refreshAdminStatus,
     setupAdminCredentials,
     loginAdminCredentials,
     logoutAdminCredentials,

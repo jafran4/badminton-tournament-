@@ -42,6 +42,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     busy,
     signInAdmin,
     signOutAdmin,
+    refreshAdminStatus,
     setupAdminCredentials,
     loginAdminCredentials,
     logoutAdminCredentials,
@@ -50,6 +51,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     syncInitialData,
     resetTournamentResults,
   } = useTournament();
+
+  useEffect(() => {
+    void refreshAdminStatus();
+  }, [refreshAdminStatus]);
 
   const [tab, setTab] = useState<AdminTab>('matches');
   const [authMethod, setAuthMethod] = useState<AuthMethod>('passcode');
